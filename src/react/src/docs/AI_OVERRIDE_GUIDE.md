@@ -92,10 +92,15 @@ Create or edit **only** these:
 
 | URL | `type` prop | Default page | View filename |
 |-----|-------------|--------------|---------------|
-| `/:panel/:module` | `"index"` | `pages/Index.jsx` (table) | `index.jsx` |
+| `/:panel/:module` | `"index"` | `pages/Index.jsx` (env → table or list) | `index.jsx` |
+| `/:panel/:module/table` | `"table"` | `pages/Table.jsx` | `table.jsx` |
 | `/:panel/:module/list` | `"list"` | `pages/List.jsx` (cards) | `list.jsx` |
 | `/:panel/:module/detail` | `"detail"` | `pages/Detail.jsx` | `detail.jsx` |
 | `/:panel/:module/create-edit` | `"create"` | `pages/Create.jsx` | `create-edit.jsx` |
+
+**Index default view (`VITE_APP_INDEX_VIEW`):** `table` (default if empty) or `list`.  
+The index URL renders that view; `/table` and `/list` always stay available as dedicated routes.  
+If there is no `index.jsx` override, Custom falls through to the env view’s override (`table.jsx` / `list.jsx`).
 
 Resolver: `lib/resolveDynamicPage.js`.
 
@@ -107,13 +112,13 @@ For panel=`admin`, module=`client`, type=`list`:
 2. `dynamic-pages/admin/client.jsx` *(flat — all views without a folder override)*
 3. `dynamic-pages/client/list.jsx`
 4. `dynamic-pages/client.jsx` *(flat — all views)*
-5. Built-in (`Index` / `List` / `Detail` / `Create`)
+5. Built-in (`Index` / `Table` / `List` / `Detail` / `Create`)
 
 ### Export contract
 
 ```jsx
 export default function MyPage({ type, ...props }) {
-  // type: "index" | "list" | "detail" | "create"
+  // type: "index" | "table" | "list" | "detail" | "create"
   return …;
 }
 ```
@@ -125,6 +130,7 @@ dynamic-pages/
   client.jsx                          # flat — MUST branch on type
   client/
     index.jsx
+    table.jsx
     list.jsx
     detail.jsx
     create-edit.jsx
@@ -141,6 +147,7 @@ dynamic-pages/
 |--------|---------|
 | `dynamic-pages/client.jsx.sample` | `client.jsx` |
 | `dynamic-pages/client/index.jsx.sample` | `client/index.jsx` |
+| `dynamic-pages/client/table.jsx.sample` | `client/table.jsx` |
 | `dynamic-pages/client/list.jsx.sample` | `client/list.jsx` |
 | `dynamic-pages/client/detail.jsx.sample` | `client/detail.jsx` |
 | `dynamic-pages/client/create-edit.jsx.sample` | `client/create-edit.jsx` |
@@ -148,7 +155,7 @@ dynamic-pages/
 | `dynamic-pages/dashboard.jsx.sample` | `dashboard.jsx` |
 | `dynamic-pages/admin/dashboard.jsx.sample` | `admin/dashboard.jsx` |
 
-### Recommended index override (keep filters + shell)
+### Recommended table override
 
 ```jsx
 import useIndexPage from "../../hooks/useIndexPage";
@@ -156,11 +163,11 @@ import IndexShell from "../../blocks/IndexShell";
 import IndexTableBody from "../../blocks/IndexTableBody";
 import NotFoundPage from "../../pages/NotFoundPage";
 
-export default function ClientIndex() {
+export default function ClientTable() {
   const index = useIndexPage();
   if (index.notFound) return <NotFoundPage />;
   return (
-    <IndexShell index={index} className="custom-client-index">
+    <IndexShell index={index} className="custom-client-table">
       <IndexTableBody index={index} />
     </IndexShell>
   );
@@ -171,9 +178,9 @@ export default function ClientIndex() {
 
 Same as built-in `pages/List.jsx`: `useIndexPage` + `useIndexCardsFilters` + `useIndexCardsSort` + `IndexShell` (`afterSearch`, `belowToolbar`, `hideCustomCol`) + `IndexCardsBody`.
 
-### CRITICAL gotcha — flat file hijacks `/list`
+### CRITICAL gotcha — flat file hijacks `/list` and `/table`
 
-A flat `dynamic-pages/client.jsx` matches **every** view that has no folder file. If you forget `type === "list"`, `/client/list` may show the table Index.
+A flat `dynamic-pages/client.jsx` matches **every** view that has no folder file. If you forget `type === "list"` / `"table"`, those URLs may show the wrong screen.
 
 ```jsx
 // ✅ ALWAYS branch all types in flat overrides
@@ -181,11 +188,12 @@ function Client({ type, ...props }) {
   if (type === "detail") return <Detail {...props} />;
   if (type === "create") return <Create {...props} />;
   if (type === "list") return <List {...props} />;
+  if (type === "table") return <Table {...props} />;
   return <Index {...props} />;
 }
 ```
 
-**Prefer folder files** (`client/index.jsx`, `client/list.jsx`, …) when views differ.
+**Prefer folder files** (`client/index.jsx`, `client/table.jsx`, `client/list.jsx`, …) when views differ.
 
 ---
 
@@ -235,7 +243,7 @@ export default function IndexBody({ index }) {
 }
 ```
 
-**Note:** `/list` already uses cards via `pages/List.jsx`. Use `IndexBody` slot when you want cards (or custom grid) on the **index** URL `/:panel/:module`.
+**Note:** `/list` already uses cards via `pages/List.jsx`. Prefer `VITE_APP_INDEX_VIEW=list` (or the `/list` route) over replacing IndexBody on the index URL unless you need a custom grid on table mode.
 
 ### Samples
 
@@ -479,7 +487,7 @@ When asked to customize the panel:
 2. **Identify the smallest override** (slot vs page vs field vs theme).
 3. **Copy from `*.sample`**, rename by removing `.sample` — never edit core; never “fix” by patching `pages/` / `blocks/` / `hooks/`.
 4. **Compose** `useIndexPage` / `IndexShell` / existing bodies when possible.
-5. For flat dynamic pages, **always handle `type` including `"list"`**.
+5. For flat dynamic pages, **always handle `type` including `"list"` and `"table"`**.
 6. New fields: **new type name** + `components/{Type}.jsx`; don’t try to replace built-in Text/Select.
 7. Table cells: use **`record`**, not `data`, for the row.
 8. **Restart Vite** after adding new override files.
@@ -494,6 +502,7 @@ When asked to customize the panel:
 ```
 dynamic-pages/client.jsx.sample
 dynamic-pages/client/index.jsx.sample
+dynamic-pages/client/table.jsx.sample
 dynamic-pages/client/list.jsx.sample
 dynamic-pages/client/detail.jsx.sample
 dynamic-pages/client/create-edit.jsx.sample
@@ -515,9 +524,11 @@ assets/custom.css.sample
 
 ## 14. Minimal recipes
 
-### A) Cards on index URL for all modules
+### A) Cards as the default index view
 
-`dynamic-slots/IndexBody.jsx` → render `IndexCardsBody` or custom cards using `index.rows` + `index.listPagination`.
+Set `VITE_APP_INDEX_VIEW=list` in `.env` (restart Vite). Index URL shows cards; `/table` stays available for the grid.
+
+Or for a one-off UI: `dynamic-slots/IndexBody.jsx` → render `IndexCardsBody` (only affects table body / IndexBody slot).
 
 ### B) Custom client list only for admin
 

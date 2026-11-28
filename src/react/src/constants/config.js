@@ -11,6 +11,12 @@ function parseDynamicPages() {
   }
 }
 
+/** Index URL view: `table` (default) | `list`. Empty / unknown → table. */
+function parseIndexView() {
+  const raw = (import.meta.env.VITE_APP_INDEX_VIEW || "").trim().toLowerCase();
+  return raw === "list" ? "list" : "table";
+}
+
 const Config = {
   defaultLang: import.meta.env.VITE_APP_DEFAULT_LANG || "en",
   apiBaseUrl: import.meta.env.VITE_APP_API_BASE_URL || `/api/v1`,
@@ -19,6 +25,8 @@ const Config = {
   prefix: panelName,
   panelVersion: "12.8.84",
   interactionCharacter: import.meta.env.VITE_APP_INTERACTION_CHARACTER || "id",
+  /** Default body for `/:panel/:module` — see VITE_APP_INDEX_VIEW */
+  indexView: parseIndexView(),
   firebase: {
     apiKey: import.meta.env.VITE_APP_FIREBASE_API_KEY,
     authDomain: import.meta.env.VITE_APP_FIREBASE_AUTH_DOMAIN,
@@ -28,6 +36,8 @@ const Config = {
     appId: import.meta.env.VITE_APP_FIREBASE_APP_ID,
   },
   firebaseVapidKey: import.meta.env.VITE_APP_FIREBASE_VAPID_KEY,
+  /** Web Push — same value as backend `VAPID_PUBLIC_KEY` */
+  vapidPublicKey: (import.meta.env.VITE_APP_VAPID_PUBLIC_KEY || "").trim(),
   dynamicPages: parseDynamicPages(),
 };
 

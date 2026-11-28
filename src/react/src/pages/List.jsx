@@ -10,8 +10,9 @@ import {
 import NotFoundPage from "./NotFoundPage";
 
 /**
- * List view — same data/filters/sort as Index, but cards instead of table.
+ * List view — cards instead of table.
  * Route: /:panel/:pageModule/list
+ * Also used when VITE_APP_INDEX_VIEW=list on the index URL.
  *
  * Override: dynamic-pages/{module}/list.jsx
  */

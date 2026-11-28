@@ -1,5 +1,6 @@
 import React from "react";
-import { ClearOutlined } from "@ant-design/icons";
+import { Link } from "react-router-dom";
+import { ClearOutlined, PlusOutlined } from "@ant-design/icons";
 import {
   Button,
   Form,
@@ -11,6 +12,7 @@ import {
   Tag,
 } from "antd";
 import * as helpers from "../lib/helpers";
+import Config from "../constants/config";
 import Search from "./Search";
 import AiSearch from "./AiSearch";
 import CustomCol from "./CustomCol";
@@ -149,13 +151,13 @@ function IndexShell({
 
                   {(!aiMode || !pageData?.configs?.ai_search) &&
                     !!getSearchableFromCols(pageData?.cols) && (
-                    <Search
-                      loading={dataQuery.isLoading}
-                      value={pagination?.search}
-                      onSearch={onSearch}
-                      placeholder={getPlacementsForSearch(pageData?.cols, t)}
-                    />
-                  )}
+                      <Search
+                        loading={dataQuery.isLoading}
+                        value={pagination?.search}
+                        onSearch={onSearch}
+                        placeholder={getPlacementsForSearch(pageData?.cols, t)}
+                      />
+                    )}
 
                   {afterSearch}
 
@@ -286,6 +288,21 @@ function IndexShell({
               <Col flex="none" className="gutter-row page-index__actions">
                 <Space>
                   <Slot name="IndexToolbar" pageModule={pageModule} />
+                  {pageData?.configs?.ed?.create && (
+                    <Link to={`/${Config.prefix}/${pageModule}/create-edit`}>
+                      <Button
+                        size="large"
+                        type="primary"
+                        htmlType="button"
+                        icon={<PlusOutlined />}
+                        loading={pageDataQuery.isLoading}
+                      >
+                        <span className="create-text">
+                          {pageData?.configs?.module_title}
+                        </span>
+                      </Button>
+                    </Link>
+                  )}
                   {pageData?.buttons?.map((btn, index) => (
                     <Field
                       {...btn}

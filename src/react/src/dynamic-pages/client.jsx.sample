@@ -4,15 +4,16 @@
  * Copy to: dynamic-pages/client.jsx
  *
  * Prefer folder style when views differ:
- *   client/index.jsx | client/list.jsx | client/detail.jsx | client/create-edit.jsx
+ *   client/index.jsx | client/table.jsx | client/list.jsx | client/detail.jsx | client/create-edit.jsx
  *
  * IMPORTANT: a flat file wins for EVERY view that has no folder override.
- * Always branch on `type`, including "list".
+ * Always branch on `type`, including "list" and "table".
  */
 
 import React from "react";
 import Index from "../pages/Index";
 import List from "../pages/List";
+import Table from "../pages/Table";
 import Create from "../pages/Create";
 import Detail from "../pages/Detail";
 
@@ -20,6 +21,7 @@ function Client({ type, ...props }) {
   if (type === "detail") return <Detail {...props} />;
   if (type === "create") return <Create {...props} />;
   if (type === "list") return <List {...props} />;
+  if (type === "table") return <Table {...props} />;
   return <Index {...props} />;
 }
 

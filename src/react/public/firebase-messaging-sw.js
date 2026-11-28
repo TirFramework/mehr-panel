@@ -1,3 +1,4 @@
+// Legacy Firebase SW — migrate clients to /mehr-panel-sw-push.js
 importScripts(
   "https://www.gstatic.com/firebasejs/10.7.2/firebase-app-compat.js"
 );

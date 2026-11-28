@@ -164,8 +164,8 @@ const Render = ({ item, value, rowIndex, data, id, minWidth }) => {
 
   return (
     <Field
-      value={value}
       {...item.field}
+      value={value}
       hideLabel={true}
       table={true}
       id={id}
@@ -380,7 +380,7 @@ export function extractQueryParams() {
   return newQueryParams;
 }
 
-export function extractFromlocalhost() {}
+export function extractFromlocalhost() { }
 
 export function objectToQueryString(obj, columns = []) {
   if (columns === null) {

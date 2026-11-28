@@ -6,7 +6,7 @@ import {
   getFields,
   getGeneral,
   getSidebar,
-  postAddFcmToken,
+  postAddPushToken,
 } from "../api";
 import { notification } from "antd";
 import { getApiToken } from "../lib/authToken";
@@ -119,10 +119,13 @@ export const useGeneralQuery = () => {
   return query;
 };
 
-export const useAddFcmToken = () => {
+export const useAddPushToken = () => {
   const mutation = useMutation({
-    mutationFn: postAddFcmToken,
+    mutationFn: postAddPushToken,
   });
 
   return mutation;
 };
+
+/** @deprecated Use useAddPushToken */
+export const useAddFcmToken = useAddPushToken;

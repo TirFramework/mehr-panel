@@ -1,32 +1,21 @@
 /**
- * Folder-style module override — INDEX (table) view.
+ * Folder-style module override — INDEX URL (`/:panel/client`).
  *
  * Copy to: dynamic-pages/client/index.jsx
- * Route:   /:panel/client
  *
- * For cards use the built-in list route instead:
- *   /:panel/client/list
- * Override: dynamic-pages/client/list.jsx
+ * Built-in Index picks table or list from VITE_APP_INDEX_VIEW.
+ * Use this file only when the index URL needs a fully custom screen.
+ *
+ * Dedicated views (always available):
+ *   /:panel/client/table  → dynamic-pages/client/table.jsx
+ *   /:panel/client/list   → dynamic-pages/client/list.jsx
  */
 
 import React from "react";
-import useIndexPage from "../../hooks/useIndexPage";
-import IndexShell from "../../blocks/IndexShell";
-import IndexTableBody from "../../blocks/IndexTableBody";
-import NotFoundPage from "../../pages/NotFoundPage";
+import Index from "../../pages/Index";
 
-function ClientIndex() {
-  const index = useIndexPage();
-
-  if (index.notFound) {
-    return <NotFoundPage status={index.loadErrorStatus || 404} />;
-  }
-
-  return (
-    <IndexShell index={index} className="custom-client-index">
-      <IndexTableBody index={index} />
-    </IndexShell>
-  );
+function ClientIndex(props) {
+  return <Index {...props} />;
 }
 
 export default ClientIndex;

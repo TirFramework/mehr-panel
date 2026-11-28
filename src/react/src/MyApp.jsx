@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { App, ConfigProvider, theme, Button } from "antd";
+import { App, ConfigProvider, theme, Button, notification } from "antd";
 
 import Custom from "./pages/Custom";
 import DynamicPublicPage from "./pages/DynamicPublicPage";
@@ -30,11 +30,11 @@ const themeOverride =
 const baseTheme = mergeTheme(sharedTheme, themeOverride);
 
 const NotificationInitializer = () => {
-  const { notification } = App.useApp();
+  const { notification: notificationApi } = App.useApp();
 
   useEffect(() => {
-    setNotificationApi(notification);
-  }, [notification]);
+    setNotificationApi(notificationApi);
+  }, [notificationApi]);
 
   return null;
 };
@@ -42,10 +42,16 @@ const NotificationInitializer = () => {
 function MyApp() {
   const { dir, antdLocale } = useLanguage();
   const [isDarkMode, setIsDarkMode] = useLocalStorage("mode", { mode: false });
+  // RTL (e.g. fa): left side — away from the sidebar
+  const notificationPlacement = dir === "rtl" ? "topLeft" : "topRight";
 
   useEffect(() => {
     document.body.classList.toggle("dark-mode", !!isDarkMode.mode);
   }, [isDarkMode.mode]);
+
+  useEffect(() => {
+    notification.config({ placement: notificationPlacement });
+  }, [notificationPlacement]);
 
   return (
     <ConfigProvider
@@ -70,7 +76,7 @@ function MyApp() {
         },
       }}
     >
-      <App>
+      <App notification={{ placement: notificationPlacement }}>
         <NotificationInitializer />
         <EditingProvider>
         <BrowserRouter>
@@ -119,6 +125,10 @@ function MyApp() {
               <Route
                 path="/:panelName/:pageModule/list"
                 element={<Custom type="list" />}
+              />
+              <Route
+                path="/:panelName/:pageModule/table"
+                element={<Custom type="table" />}
               />
               <Route
                 path="/:panelName/:pageModule"

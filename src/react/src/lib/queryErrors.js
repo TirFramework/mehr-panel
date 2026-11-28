@@ -50,7 +50,7 @@ export function getLoadBlockedStatus(...queries) {
 }
 
 /**
- * Shared React Query options for module loads (index/list/create/detail).
+ * Shared React Query options for module loads (index/table/list/create/detail).
  * After a 403/404/500, do not hit the API again on remount/reconnect.
  */
 export const moduleLoadQueryOptions = {

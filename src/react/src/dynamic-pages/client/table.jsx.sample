@@ -1,0 +1,31 @@
+/**
+ * Folder-style module override — TABLE view.
+ *
+ * Copy to: dynamic-pages/client/table.jsx
+ * Route:   /:panel/client/table
+ *
+ * Also used when VITE_APP_INDEX_VIEW=table (or unset) on /:panel/client
+ * if there is no client/index.jsx override.
+ */
+
+import React from "react";
+import useIndexPage from "../../hooks/useIndexPage";
+import IndexShell from "../../blocks/IndexShell";
+import IndexTableBody from "../../blocks/IndexTableBody";
+import NotFoundPage from "../../pages/NotFoundPage";
+
+function ClientTable() {
+  const index = useIndexPage();
+
+  if (index.notFound) {
+    return <NotFoundPage status={index.loadErrorStatus || 404} />;
+  }
+
+  return (
+    <IndexShell index={index} className="custom-client-table">
+      <IndexTableBody index={index} />
+    </IndexShell>
+  );
+}
+
+export default ClientTable;

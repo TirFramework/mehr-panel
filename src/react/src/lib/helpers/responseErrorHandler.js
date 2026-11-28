@@ -21,6 +21,17 @@ function isMehrPanelRequest(error) {
     return baseURL === expected || baseURL.endsWith(`/${Config.prefix}`);
 }
 
+/** The bootstrap route `GET /mehr-panel` — not module/data/sidebar/… */
+function isMehrPanelGeneralRoute(error) {
+    const raw = String(error?.config?.url || "").split("?")[0];
+    const path = raw.replace(/\/+$/, "");
+    return (
+        path === "/mehr-panel" ||
+        path === "mehr-panel" ||
+        path.endsWith("/mehr-panel")
+    );
+}
+
 function isOnLoginPage() {
     return (
         window.location.pathname === `/${Config.prefix}/login` ||
@@ -60,9 +71,15 @@ export const handleErrorSideEffects = (error) => {
         }, 500);
     }
 
+    if (!isMehrPanelRequest(error)) {
+        return;
+    }
+
+    // 401 on any panel API → logout
+    // 403 only on GET /mehr-panel (session/panel access); module 403 keeps NotFoundPage
     if (
-        isMehrPanelRequest(error) &&
-        (response.status === 401 || response.status === 403)
+        response.status === 401 ||
+        (response.status === 403 && isMehrPanelGeneralRoute(error))
     ) {
         clearSessionAndGoToLogin();
     }

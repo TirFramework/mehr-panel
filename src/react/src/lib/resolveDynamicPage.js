@@ -20,6 +20,7 @@ const VIEW_BY_TYPE = {
   detail: "detail",
   create: "create-edit",
   list: "list",
+  table: "table",
 };
 
 /**
@@ -31,7 +32,7 @@ const VIEW_BY_TYPE = {
  *   3. {module}/{view}.jsx           e.g. client/list.jsx
  *   4. {module}.jsx                  e.g. client.jsx        (all views)
  *
- * view: index | detail | create-edit | list
+ * view: index | detail | create-edit | list | table
  *
  * @returns {React.LazyExoticComponent | null}
  */

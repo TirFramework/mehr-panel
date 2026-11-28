@@ -8,16 +8,16 @@ import Sidebar from "../blocks/Sidebar";
 import TopHeader from "../blocks/TopHeader";
 import Slot from "../components/Slot";
 import { useIsFetching } from "@tanstack/react-query";
-import { useAddFcmToken, useGeneralQuery } from "../Request/index";
+import { useAddPushToken, useGeneralQuery } from "../Request/index";
 import useLocalStorage from "../hooks/useLocalStorage";
-import { fetchToken } from "../lib/firebase.js";
+import { requestPushSubscription } from "../lib/webPush.js";
 import Config from "../constants/config.js";
 import { useLanguage } from "../context/LanguageContext";
 
 function DefaultLayout(props) {
-  const addFcmToken = useAddFcmToken();
+  const addPushToken = useAddPushToken();
   const isFetching = useIsFetching();
-  const [token, setToken] = useLocalStorage("fcmToken");
+  const [token, setToken] = useLocalStorage("panelPushSubscription");
   const [loading, setLoading] = useState(false);
   const { changeLanguage, t, lang } = useLanguage();
 
@@ -75,7 +75,7 @@ function DefaultLayout(props) {
           </Layout>
         )}
       </div>
-      {!token.token && Config.firebase.projectId && (
+      {!token.token && Config.vapidPublicKey && (
         <div className="firebase-notification-confirm">
           <Alert
             showIcon={false}
@@ -99,33 +99,25 @@ function DefaultLayout(props) {
                         loading={loading}
                         onClick={() => {
                           setLoading(true);
-                          Notification.requestPermission()
-                            .then((permission) => {
-                              if (permission === "granted") {
-                                // if Permission is allowed then getting firebase messanging token from firebase
-                                fetchToken().then((fcm_token) => {
-                                  // console.log(
-                                  //   "🚀 ~ fetchToken ~ fcm_token:",
-                                  //   fcm_token
-                                  // );
-                                  // displaying token in index file
-                                  addFcmToken.mutate(
-                                    { fcm_token: fcm_token },
-                                    {
-                                      onSuccess: () => {
-                                        setToken({ token: fcm_token });
-                                        setLoading(false);
-                                      },
-                                    }
-                                  );
+                          requestPushSubscription()
+                            .then((payload) => {
+                              if (payload && payload.endpoint) {
+                                addPushToken.mutate(payload, {
+                                  onSuccess: () => {
+                                    setToken({ token: payload.endpoint });
+                                    setLoading(false);
+                                  },
+                                  onError: () => {
+                                    setLoading(false);
+                                  },
                                 });
                               } else {
-                                // console.log(
-                                //   "🚀 ~ .then ~ Permission not granted"
-                                // );
+                                setLoading(false);
                               }
                             })
-                            .catch(() => {});
+                            .catch(() => {
+                              setLoading(false);
+                            });
                         }}
                       >
                         {t.ENABLE}

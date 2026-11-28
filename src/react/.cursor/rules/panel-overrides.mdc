@@ -19,7 +19,8 @@ Especially **§0 Core vs custom** — which files are panel core (never edit) vs
 - Customize **only** via: `dynamic-pages/`, `dynamic-slots/`, `dynamic-layouts/`, `dynamic-public-routes/`, `theme/override.js`, `assets/custom.css`, and **new** `components/{NewType}.jsx` files.
 - Prefer file-drop overrides (`*.sample` → remove `.sample`) over editing core pages.
 - Compose `useIndexPage` + `IndexShell` + body blocks; don’t reimplement fetching.
-- Flat `dynamic-pages/{module}.jsx` must branch on `type` including `"list"`.
+- Flat `dynamic-pages/{module}.jsx` must branch on `type` including `"list"` and `"table"`.
+- Index URL view: `VITE_APP_INDEX_VIEW=table|list` (default `table`); dedicated routes `/table` and `/list` always exist.
 - Field prop `data` = Select options; table row = `record` (never overwrite `data` with the row).
 - Built-in field types (Text, Select, …) cannot be replaced by same-named files — use a new `type` name.
 - Restart Vite after adding new glob-matched override files.

@@ -227,31 +227,31 @@ const Sidebar = memo(function App() {
               onClick={onMenuClick}
               mode="inline"
               items={menus.map(
-              ({ link, icon, title, name, badge, children = [] }) => ({
-                icon: icon ? (
-                  <Tooltip title={title} placement="right">
-                    <MyIcon type={icon} />
-                  </Tooltip>
-                ) : null,
-                key: name,
-                label: (
-                  <>
-                    {children.length === 0 ? (
-                      <Link className="menu__link" to={link} title={title}>
-                        {title}
-                        {badge > 0 && <Badge count={badge} size="small" />}
-                      </Link>
-                    ) : (
-                      <span className="menu__parent" title={title}>
-                        {title}
-                      </span>
-                    )}
-                  </>
-                ),
-                children:
-                  children.length === 0
-                    ? null
-                    : children.map(({ link, icon, title, name, badge }) => ({
+                ({ link, icon, title, name, badge, children = [] }) => ({
+                  icon: icon ? (
+                    <Tooltip title={title} placement="right">
+                      <MyIcon type={icon} />
+                    </Tooltip>
+                  ) : null,
+                  key: name,
+                  label: (
+                    <>
+                      {children.length === 0 ? (
+                        <Link className="menu__link" to={link} title={title}>
+                          {title}
+                          {badge > 0 && <Badge count={badge} size="small" />}
+                        </Link>
+                      ) : (
+                        <span className="menu__parent" title={title}>
+                          {title}
+                        </span>
+                      )}
+                    </>
+                  ),
+                  children:
+                    children.length === 0
+                      ? null
+                      : children.map(({ link, icon, title, name, badge }) => ({
                         icon: icon ? (
                           <Tooltip title={title} placement="right">
                             <MyIcon type={icon} />
@@ -265,32 +265,33 @@ const Sidebar = memo(function App() {
                           </Link>
                         ),
                       })),
-              })
-            )}
-          />
+                })
+              )}
+            />
           </div>
         )}
-          <div className="menu__sidebar-footer">
-            <Slot name="SidebarFooter" />
-            {!isMobile && (
-              <Button
-                type="link"
-                shape="circle"
-                block
-                size="large"
-                onClick={toggleSidebarMobile}
-                color="white"
-                style={{ color: "white" }}
-                icon={
-                  isCollapsible.status ? (
-                    <antdIcons.MenuFoldOutlined />
-                  ) : (
-                    <antdIcons.MenuUnfoldOutlined />
-                  )
-                }
-              />
-            )}
-          </div>
+        <div className="menu__sidebar-footer">
+          <Slot name="SidebarFooter" />
+          {!isMobile && (
+            <Button
+              type="link"
+              shape="circle"
+              block
+              size="large"
+              onClick={toggleSidebarMobile}
+              className="menu__sidebar-footer-button"
+              color="white"
+              style={{ color: "white" }}
+              icon={
+                isCollapsible.status ? (
+                  <antdIcons.MenuFoldOutlined />
+                ) : (
+                  <antdIcons.MenuUnfoldOutlined />
+                )
+              }
+            />
+          )}
+        </div>
       </Sider>
     </>
   );

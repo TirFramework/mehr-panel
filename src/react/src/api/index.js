@@ -159,7 +159,8 @@ export const deleteRow = async ({ pageModule, id }) => {
   return res.data;
 };
 
-export const postAddFcmToken = async (params) => {
+/** Register Web Push subscription for the logged-in admin (host must implement route). */
+export const postAddPushToken = async (params) => {
   const res = await axios({
     method: "post",
     url: "/notification/addToken/",
@@ -170,3 +171,6 @@ export const postAddFcmToken = async (params) => {
 
   return res.data;
 };
+
+/** @deprecated Use postAddPushToken — kept for host overrides that still import the old name. */
+export const postAddFcmToken = postAddPushToken;

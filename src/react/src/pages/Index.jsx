@@ -1,28 +1,21 @@
 import React from "react";
-import useIndexPage from "../hooks/useIndexPage";
-import IndexShell from "../blocks/IndexShell";
-import IndexBody from "../blocks/IndexBody";
-import NotFoundPage from "./NotFoundPage";
+import Config from "../constants/config";
+import Table from "./Table";
+import List from "./List";
 
 /**
- * Default index page: useIndexPage + IndexShell + IndexBody (table / override).
+ * Module index URL (`/:panel/:pageModule`).
+ * Picks table or list from `VITE_APP_INDEX_VIEW` (default: table).
  *
- * To use cards (or any custom rows UI), drop:
- *   dynamic-slots/IndexBody.jsx
- * See IndexBody.jsx.sample for a cards example.
+ * Dedicated routes always work regardless of env:
+ *   /:panel/:pageModule/table
+ *   /:panel/:pageModule/list
  */
-function Index() {
-  const index = useIndexPage();
-
-  if (index.notFound) {
-    return <NotFoundPage status={index.loadErrorStatus || 404} />;
+function Index(props) {
+  if (Config.indexView === "list") {
+    return <List {...props} />;
   }
-
-  return (
-    <IndexShell index={index}>
-      <IndexBody index={index} />
-    </IndexShell>
-  );
+  return <Table {...props} />;
 }
 
 export default Index;
