@@ -175,7 +175,7 @@ const CreateForm = ({ type }) => {
   });
 
   if (loadErrorStatus) {
-    return <NotFoundPage status={loadErrorStatus} />;
+    return <NotFoundPage status={loadErrorStatus} embedded />;
   }
 
   return (

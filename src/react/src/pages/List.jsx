@@ -22,7 +22,9 @@ function List() {
   const { control: sortControl } = useIndexCardsSort(index);
 
   if (index.notFound) {
-    return <NotFoundPage status={index.loadErrorStatus || 404} />;
+    return (
+      <NotFoundPage status={index.loadErrorStatus || 404} embedded />
+    );
   }
 
   const afterSearch =

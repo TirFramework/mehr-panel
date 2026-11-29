@@ -11,6 +11,29 @@
 >
 > **Rule of thumb:** copy a `*.sample` → remove `.sample` → export `default`. Vite ignores `.sample` files.
 
+### AI quick index (read sections on demand)
+
+Do **not** load this whole file into context unless the task spans multiple areas. Jump to one section:
+
+| Task | Section |
+|------|---------|
+| What not to edit / where to customize | **§0** Core vs custom |
+| Pick override mechanism | **§1** Decision tree |
+| Module screens, routes, flat-file gotcha | **§2** Dynamic pages |
+| Toolbar / IndexBody / login slots | **§3** Dynamic slots |
+| `useIndexPage`, `IndexShell`, list vs table | **§4** Index composition API |
+| New field type, schema keys, `type` list, `options`, `data` vs `record` | **§5** Custom field components (+ subsections *Field object*, *Built-in type values*) |
+| Login / forgot password | **§6** Auth overrides |
+| Top header | **§7** Top header layout |
+| Ant Design tokens | **§8** Theme override |
+| Global CSS | **§9** CSS override |
+| Translation merge | **§10** Locales |
+| Resolvers | **§11** Shared resolvers |
+| Pre-ship checklist | **§12** Checklist for AI agents |
+| Copy-paste samples list | **§13** Quick reference — all sample files |
+| Short recipes | **§14** Minimal recipes |
+| Form column width `col` | **`docs/FIELD_COL.md`** (separate file) |
+
 ---
 
 ## 0. Core vs custom — what you may NEVER edit

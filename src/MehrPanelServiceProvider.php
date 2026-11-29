@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Tir\MehrPanel\Console\MergeEnvCommand;
 use Tir\MehrPanel\Console\MergePackageJsonCommand;
+use Tir\MehrPanel\Console\PublishMehrPanelCommand;
 use Tir\MehrPanel\Console\PublishReactAssetsCommand;
-use Tir\MehrPanel\Console\VendorPublishEnvHook;
 use Tir\MehrPanel\Console\VendorPublishReactHook;
 
 class MehrPanelServiceProvider extends ServiceProvider
@@ -41,6 +41,7 @@ class MehrPanelServiceProvider extends ServiceProvider
             $this->commands([
                 MergeEnvCommand::class,
                 MergePackageJsonCommand::class,
+                PublishMehrPanelCommand::class,
                 PublishReactAssetsCommand::class,
             ]);
 
@@ -66,10 +67,6 @@ class MehrPanelServiceProvider extends ServiceProvider
             __DIR__ . '/custom.css' => base_path('resources/admin/src/assets/custom.css'),
             __DIR__ . '/dashboard.jsx' => base_path('resources/admin/src/dynamic-pages/dashboard.jsx'),
             __DIR__ . '/CustomTopHeader.jsx' => base_path('resources/admin/src/dynamic-layouts/CustomTopHeader.jsx'),
-        ], 'mehr-panel-customize');
-
-        $this->publishes([
-            __DIR__ . '/config/mehr-panel.php' => config_path('mehr-panel.php'),
         ], 'mehr-panel-config');
     }
 }

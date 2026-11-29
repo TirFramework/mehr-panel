@@ -14,7 +14,9 @@ function Table() {
   const index = useIndexPage();
 
   if (index.notFound) {
-    return <NotFoundPage status={index.loadErrorStatus || 404} />;
+    return (
+      <NotFoundPage status={index.loadErrorStatus || 404} embedded />
+    );
   }
 
   return (

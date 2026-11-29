@@ -18,9 +18,9 @@ const { Title, Paragraph } = Typography;
 
 /**
  * Access / missing / server error UI for failed module loads (404, 403, or 500).
- * @param {{ status?: 404 | 403 | 500 }} props
+ * @param {{ status?: 404 | 403 | 500, embedded?: boolean }} props
  */
-const NotFoundPage = ({ status = 404 }) => {
+const NotFoundPage = ({ status = 404, embedded = false }) => {
   const { t } = useLanguage();
   const isForbidden = status === 403;
   const isServerError = status === 500;
@@ -39,6 +39,7 @@ const NotFoundPage = ({ status = 404 }) => {
   useDocumentTitle(title);
   const navigate = useNavigate();
   const isAuthenticated = !!getApiToken();
+  const showLanguageSwitcher = !embedded || !isAuthenticated;
 
   const handleGoHome = () => {
     navigate(
@@ -58,9 +59,11 @@ const NotFoundPage = ({ status = 404 }) => {
 
   return (
     <div className={pageClass}>
-      <div className="not-found-page__lang">
-        <LanguageSwitcher />
-      </div>
+      {showLanguageSwitcher ? (
+        <div className="not-found-page__lang">
+          <LanguageSwitcher />
+        </div>
+      ) : null}
       <div className="not-found-page__glow not-found-page__glow--1" aria-hidden />
       <div className="not-found-page__glow not-found-page__glow--2" aria-hidden />
 

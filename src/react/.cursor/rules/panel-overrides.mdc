@@ -1,17 +1,23 @@
 ---
-description: How to override Mehr Panel UI (dynamic pages, slots, fields, theme). Read before customizing.
-alwaysApply: true
+description: Mehr Panel UI overrides (dynamic pages, slots, fields, theme). Read guide sections on demand.
+alwaysApply: false
+globs:
+  - resources/admin/src/dynamic-pages/**
+  - resources/admin/src/dynamic-slots/**
+  - resources/admin/src/dynamic-layouts/**
+  - resources/admin/src/dynamic-public-routes/**
+  - resources/admin/src/theme/override.js
+  - resources/admin/src/assets/custom.css
+  - resources/admin/src/docs/**
+  - resources/admin/src/locales/**
+  - resources/admin/src/components/**
 ---
 
 # Panel overrides
 
-Before adding custom UI, pages, fields, slots, theme, or login overrides for this React panel, **read and follow**:
+**Guide:** `resources/admin/src/docs/AI_OVERRIDE_GUIDE.md` (package repo: `src/react/src/docs/AI_OVERRIDE_GUIDE.md`).
 
-`resources/admin/src/docs/AI_OVERRIDE_GUIDE.md`
-
-(In the mehr-panel package repo the same file is at `src/react/src/docs/AI_OVERRIDE_GUIDE.md`.)
-
-Especially **§0 Core vs custom** — which files are panel core (never edit) vs allowlisted override paths.
+Read **only the sections you need** (see **AI quick index** at the top of the guide). Do not load the entire file unless necessary.
 
 ## Hard rules
 
@@ -23,5 +29,7 @@ Especially **§0 Core vs custom** — which files are panel core (never edit) vs
 - Index URL view: `MEHR_PANEL_INDEX_VIEW=table|list` (default `table`); dedicated routes `/table` and `/list` always exist.
 - Field prop `data` = Select options; table row = `record` (never overwrite `data` with the row).
 - Built-in field types (Text, Select, …) cannot be replaced by same-named files — use a new `type` name.
+- Field schema (`type`, keys, `options`): guide **§5** — tables *Field object*, *Built-in type values*, *options*.
+- Form grid `col`: `docs/FIELD_COL.md`.
 - Restart Vite after adding new glob-matched override files.
 - Core edits are allowed **only** when the user explicitly asks to develop the panel package itself.

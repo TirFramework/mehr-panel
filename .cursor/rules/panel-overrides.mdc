@@ -1,17 +1,23 @@
 ---
-description: How to override Mehr Panel UI (dynamic pages, slots, fields, theme). Read before customizing.
-alwaysApply: true
+description: Mehr Panel UI overrides (dynamic pages, slots, fields, theme). Read guide sections on demand.
+alwaysApply: false
+globs:
+  - src/react/src/dynamic-pages/**
+  - src/react/src/dynamic-slots/**
+  - src/react/src/dynamic-layouts/**
+  - src/react/src/dynamic-public-routes/**
+  - src/react/src/theme/override.js
+  - src/react/src/assets/custom.css
+  - src/react/src/docs/**
+  - src/react/src/locales/**
+  - src/react/src/components/**
 ---
 
 # Panel overrides
 
-Before adding custom UI, pages, fields, slots, theme, or login overrides for this React panel, **read and follow**:
+**Guide:** `src/react/src/docs/AI_OVERRIDE_GUIDE.md` (Laravel app: `resources/admin/src/docs/AI_OVERRIDE_GUIDE.md`).
 
-`src/react/src/docs/AI_OVERRIDE_GUIDE.md`
-
-(After publish into a Laravel app: `resources/admin/src/docs/AI_OVERRIDE_GUIDE.md`.)
-
-Especially **§0 Core vs custom** — which files are panel core (never edit) vs allowlisted override paths.
+Read **only the sections you need** (see **AI quick index** at the top of the guide). Do not load the entire file unless necessary.
 
 ## Hard rules
 
@@ -23,5 +29,7 @@ Especially **§0 Core vs custom** — which files are panel core (never edit) vs
 - Index URL view: `MEHR_PANEL_INDEX_VIEW=table|list` (default `table`); dedicated routes `/table` and `/list` always exist.
 - Field prop `data` = Select options; table row = `record` (never overwrite `data` with the row).
 - Built-in field types (Text, Select, …) cannot be replaced by same-named files — use a new `type` name.
+- Field schema (`type`, keys, `options`): guide **§5** — tables *Field object*, *Built-in type values*, *options*.
+- Form grid `col`: `docs/FIELD_COL.md`.
 - Restart Vite after adding new glob-matched override files.
 - Core edits are allowed **only** when the user explicitly asks to develop the panel package itself.

@@ -9,14 +9,14 @@ class MergeEnvCommand extends Command
     protected $signature = 'mehr-panel:merge-env
         {--dry-run : List keys that would be added without writing files}';
 
-    protected $description = 'Add missing MEHR_PANEL_* keys from the package react/.env.example into .env.example only (never overwrites existing keys).';
+    protected $description = 'Add missing MEHR_PANEL_* keys from react/.env.example into .env.example only (never overwrites existing keys).';
 
     public function handle(): int
     {
         $templatePath = realpath(__DIR__ . '/../react/.env.example');
 
         if ($templatePath === false || ! is_file($templatePath)) {
-            $this->error('react/.env.example could not be found in the package.');
+            $this->error('Package react/.env.example not found. Update tir/mehr-panel or use a path repository with a current package build.');
 
             return static::FAILURE;
         }

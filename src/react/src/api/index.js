@@ -31,6 +31,12 @@ export const getGeneral = async () => {
   return data;
 };
 
+/** Persist panel UI language on the host (e.g. `user_settings.panel_lang`). */
+export const putPanelLang = async (lang) => {
+  const { data } = await axios.put(`/user-settings`, { panel_lang: lang });
+  return data;
+};
+
 export const getRows = async (module, props) => {
   const { data } = await axios.get(`${module}/data`, {
     params: {

@@ -18,33 +18,33 @@ class MergePackageJsonCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Merge the package package.json into the application package.json.';
+    protected $description = 'Merge React deps (react/package.json + Laravel Vite extras) into the application package.json.';
 
     /**
      * Execute the console command.
      */
     public function handle(): int
     {
-        $packagePath = __DIR__ . '/../package.json';
-        $applicationPath = base_path('package.json');
+        $packageJson = PackageJsonManifest::buildFromReact();
 
-        if (! file_exists($packagePath)) {
-            $this->error('The package package.json file could not be found.');
+        if ($packageJson === null) {
+            $this->error('Package react/package.json could not be read or is invalid.');
 
             return static::FAILURE;
         }
 
+        $applicationPath = base_path('package.json');
+
         if (! file_exists($applicationPath)) {
             $this->warn('Application package.json not found. A new file will be created.');
 
-            file_put_contents($applicationPath, file_get_contents($packagePath));
+            file_put_contents($applicationPath, PackageJsonManifest::encode($packageJson));
 
             $this->info('Created package.json at: ' . $applicationPath);
 
             return static::SUCCESS;
         }
 
-        $packageJson = json_decode(file_get_contents($packagePath), true);
         $applicationJson = json_decode(file_get_contents($applicationPath), true);
 
         if (json_last_error() !== JSON_ERROR_NONE) {

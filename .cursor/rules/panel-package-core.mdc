@@ -1,0 +1,22 @@
+---
+description: Mehr Panel React core paths — package development only, not product overrides.
+alwaysApply: false
+globs:
+  - src/react/src/pages/**
+  - src/react/src/blocks/**
+  - src/react/src/hooks/**
+  - src/react/src/layouts/**
+  - src/react/src/lib/**
+  - src/react/src/MyApp.jsx
+  - src/react/src/main.jsx
+  - src/react/src/theme/default.js
+  - src/react/src/theme/mergeTheme.js
+  - src/react/src/assets/index.css
+---
+
+# Panel core (package repo)
+
+These paths are **panel core**. Do **not** change them for a product / tenant / client.
+
+- Use overrides instead: see rule **panel-overrides** and `src/react/src/docs/AI_OVERRIDE_GUIDE.md` (start at **§0**).
+- Edit core here **only** when the user explicitly asks to develop the **mehr-panel package** itself.

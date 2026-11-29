@@ -13,70 +13,58 @@ A Laravel package for managing an admin panel.
    or for update
 
    ```bash
-   composer require tir/mehr-panel:12.8.86
+   composer require tir/mehr-panel:12.8.87
    ```
 
-2. Publish the configuration file (optional, to customize prefixes):
+2. Publish assets (initial setup):
 
    ```bash
-   php artisan vendor:publish --tag=mehr-panel-config
+   php artisan mehr-panel:publish --force
    ```
 
-   Missing `MEHR_PANEL_*` keys are **merged** from the package `react/.env.example` into **`.env.example` only** (existing keys are never overwritten; `.env` is not modified). Same merge runs after `vendor:publish --tag=mehr-panel`. Manual run:
+   Same as `vendor:publish --tag=mehr-panel --force`. After tagged assets are published, `mehr-panel:publish-react` runs automatically: React sources go to `resources/admin/`; missing `MEHR_PANEL_*` keys are merged into **`.env.example` only**; frontend deps from **`react/package.json`** are merged into the application root **`package.json`** (existing keys are not overwritten unless you run merge with `--override`). **`.env` files under `react/` are not copied** to `resources/admin` — copy values from `.env.example` into your `.env` when needed.
 
-   ```bash
-   php artisan mehr-panel:merge-env
-   ```
-
-3. Publish assets:
-
-   ```bash
-   php artisan vendor:publish --tag=mehr-panel --force
-   ```
-
-   React sources are copied to `resources/admin/` via `mehr-panel:publish-react` (runs automatically after that command). **`.env` files under `src/react/` are not published** to `resources/admin`. Copy needed `MEHR_PANEL_*` values from `.env.example` into your `.env` (or set them yourself).
-
-   To refresh React assets alone:
+   To refresh React assets and re-run env + `package.json` merge alone:
 
    ```bash
    php artisan mehr-panel:publish-react --force
    ```
 
-4. Publish customization files (optional):
+   Env / `package.json` merge only (no React file copy; both also run automatically during `mehr-panel:publish`):
 
    ```bash
-   php artisan vendor:publish --tag=mehr-panel-customize
-   ```
-
-5. Merge package `package.json` into the application `package.json`:
-
-   ```bash
+   php artisan mehr-panel:merge-env
    php artisan mehr-panel:merge-package
    ```
 
-   To overwrite existing values in the application `package.json`:
+   To replace conflicting dependency versions in `package.json`:
 
    ```bash
    php artisan mehr-panel:merge-package --override
    ```
 
-6. Install frontend dependencies:
+   **Package maintainers** (before release): work in `src/react`. After `npm install`, `npm update`, or adding a package, `postinstall` updates `src/package.json` automatically. Manual: `npm run sync:root` in `src/react`.
+
+3. Publish customization files (optional):
+
+   ```bash
+   php artisan vendor:publish --tag=mehr-panel-customize
+   ```
+
+4. Install frontend dependencies:
 
    ```bash
    npm install
    ```
 
-7. Build assets for production:
+5. Build assets for production:
    ```bash
    npm run build
    ```
 
 ## Configuration
 
-To customize the URL prefixes for the admin panel, you can either:
-
-- Edit the `config/mehr-panel.php` file after publishing it.
-- Set the `MEHR_PANEL_PREFIX` environment variable in your `.env` file.
+To customize the URL prefixes for the admin panel, set `MEHR_PANEL_PREFIX` in your `.env` file (config is loaded from the package via `mergeConfigFrom`).
 
 Example in `.env`:
 
@@ -109,25 +97,17 @@ MEHR_PANEL_DEFAULT_LANG=fa
 MEHR_PANEL_API_BASE_URL=https://example.test/api/v1
 ```
 
-Override defaults in `config/mehr-panel.php` after `vendor:publish --tag=mehr-panel-config`. If you use `php artisan config:cache`, reload config after changing `.env`.
+If you use `php artisan config:cache`, run it again after changing `.env`.
+
+### Panel language (server)
+
+`GET /mehr-panel` should return the user’s `lang` (as in `ProvidesPanelShell` in host apps). When the user picks a language in the switcher, the panel sends **`PUT …/user-settings`** with body `{ "panel_lang": "fa" }` (requires an API token). Implement that route on the host (e.g. update `user_settings.panel_lang`) so backend locale, menus, and validation stay in sync. If the route is missing (404), the UI still uses `localStorage` only.
 
 For standalone frontend dev inside the package (`src/react` without Laravel), use the same `MEHR_PANEL_*` names in `src/react/.env` (Vite `envPrefix` is `MEHR_PANEL_` only).
 
-### Configuration File
+### Configuration source
 
-The `config/mehr-panel.php` file contains:
-
-```php
-<?php
-return [
-    'panel' => [
-        'prefix' => array_filter(explode(',', env('MEHR_PANEL_PREFIX', 'admin'))),
-    ],
-    'frontend' => [
-        // keys mirror MEHR_PANEL_* — see vendor package or publish --tag=mehr-panel-config
-    ],
-];
-```
+Package config lives at `vendor/.../config/mehr-panel.php` and is merged at runtime. All overrides go through `MEHR_PANEL_*` in `.env` unless you add your own `config/mehr-panel.php` in the app (advanced).
 
 ## Customization
 

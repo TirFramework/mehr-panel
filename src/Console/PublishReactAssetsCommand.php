@@ -12,7 +12,7 @@ class PublishReactAssetsCommand extends Command
     protected $signature = 'mehr-panel:publish-react
         {--force : Overwrite existing files}';
 
-    protected $description = 'Publish React admin sources to resources/admin (excludes .env and .env.example).';
+    protected $description = 'Publish React sources to resources/admin; merge .env.example keys and root package.json deps.';
 
     public function handle(): int
     {
@@ -60,6 +60,16 @@ class PublishReactAssetsCommand extends Command
 
         $this->info("Published {$published} file(s) to resources/admin (skipped {$skipped}).");
 
+        $mergeEnvExit = $this->call('mehr-panel:merge-env');
+        if ($mergeEnvExit !== static::SUCCESS) {
+            $this->warn('React assets were published, but MEHR_PANEL_* keys were not merged into .env.example (see errors above).');
+        }
+
+        $mergePackageExit = $this->call('mehr-panel:merge-package');
+        if ($mergePackageExit !== static::SUCCESS) {
+            $this->warn('React assets were published, but frontend dependencies were not merged into package.json (see errors above).');
+        }
+
         return static::SUCCESS;
     }
 
@@ -80,6 +90,10 @@ class PublishReactAssetsCommand extends Command
         }
 
         if ($relativePath === 'dist' || str_starts_with($relativePath, 'dist/')) {
+            return true;
+        }
+
+        if ($relativePath === 'scripts' || str_starts_with($relativePath, 'scripts/')) {
             return true;
         }
 
