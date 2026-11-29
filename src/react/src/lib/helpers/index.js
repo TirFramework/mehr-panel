@@ -409,6 +409,34 @@ export const notEmpty = (obj) => {
   return false;
 };
 
+/** API expects filterType "Search" as a string; Ant Design uses [value] arrays. */
+const normalizeFiltersForApi = (filters, cols) => {
+  if (!filters || typeof filters !== "object") return filters ?? {};
+  if (!cols?.length) return { ...filters };
+
+  const out = { ...filters };
+  for (const col of cols) {
+    if (col.filterType !== "Search") continue;
+    const key = col.fieldName;
+    const value = out[key];
+    if (!Array.isArray(value)) continue;
+    if (value.length === 0) {
+      delete out[key];
+    } else {
+      out[key] = value[0];
+    }
+  }
+  return out;
+};
+
+const filterValueForTable = (col, value) => {
+  if (value == null || value === "") return null;
+  if (col.filterType === "Search") {
+    return Array.isArray(value) ? value : [value];
+  }
+  return value;
+};
+
 export {
   separationRules,
   capitalize,
@@ -419,4 +447,6 @@ export {
   findDuplicateName,
   increaseNumberInString,
   decreaseNumberInString,
+  normalizeFiltersForApi,
+  filterValueForTable,
 };

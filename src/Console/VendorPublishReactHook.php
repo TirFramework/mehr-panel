@@ -13,9 +13,9 @@ class VendorPublishReactHook
             return;
         }
 
-        $tag = $event->input->getOption('tag');
+        $tags = array_values(array_filter((array) ($event->input->getOption('tag') ?? [])));
 
-        if ($tag !== null && $tag !== '' && $tag !== 'mehr-panel') {
+        if ($tags !== [] && ! in_array('mehr-panel', $tags, true)) {
             return;
         }
 

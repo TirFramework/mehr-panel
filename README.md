@@ -43,7 +43,7 @@ A Laravel package for managing an admin panel.
    php artisan mehr-panel:merge-package --override
    ```
 
-   **Package maintainers** (before release): work in `src/react`. After `npm install`, `npm update`, or adding a package, `postinstall` updates `src/package.json` automatically. Manual: `npm run sync:root` in `src/react`.
+   **Package maintainers** (before release): keep `src/react/package.json` and `src/package.json` in sync yourself. `src/package.json` should also include Laravel Vite extras (`concurrently`, `laravel-vite-plugin`). Run `npm install` in `src/react` and/or `src` as needed.
 
 3. Publish customization files (optional):
 

@@ -27,6 +27,12 @@ class PublishMehrPanelCommand extends Command
             return $exit;
         }
 
-        return static::SUCCESS;
+        // Nested vendor:publish does not dispatch CommandFinished, so publish-react is not hooked here.
+        $reactParams = [];
+        if ($this->option('force')) {
+            $reactParams['--force'] = true;
+        }
+
+        return $this->call('mehr-panel:publish-react', $reactParams);
     }
 }

@@ -33,16 +33,14 @@
         "eslint-plugin-react-hooks": "^7.1.1",
         "eslint-plugin-react-refresh": "^0.5.8",
         "globals": "^17.14.0",
-        "laravel-vite-plugin": "^2.0.0",
+        "laravel-vite-plugin": "^3.2.1",
         "vite": "^8.4.0"
     },
     "scripts": {
         "dev": "vite --host",
         "build": "vite build",
         "lint": "eslint .",
-        "preview": "vite preview",
-        "sync:root": "node scripts/sync-root-package-json.mjs",
-        "postinstall": "node scripts/sync-root-package-json.mjs"
+        "preview": "vite preview"
     },
     "eslintConfig": {
         "extends": [

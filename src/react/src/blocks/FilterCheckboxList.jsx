@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Checkbox, Input, Typography } from "antd";
+import { Button, Checkbox, Input, Typography } from "antd";
 import { LoadingOutlined } from "@ant-design/icons";
 
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
@@ -18,9 +18,35 @@ const LIST_HEIGHT = 200;
 const LIST_MIN_WIDTH = 200;
 const LIST_MAX_WIDTH = 420;
 const LIST_DEFAULT_WIDTH = 320;
-const ITEM_HEIGHT = 32;
+const ITEM_HEIGHT = 48;
 const OVERSCAN = 4;
 const SEARCH_DEBOUNCE_MS = 200;
+const PINNED_MAX_HEIGHT = 144;
+
+const SEARCH_SPLIT = /[\s\u200C]+/;
+const TOKEN_BOUNDARY = "(?:^|[\\s\\u200C\\p{P}\\p{S}])";
+const DIGIT_MAP = {
+  "۰": "0",
+  "۱": "1",
+  "۲": "2",
+  "۳": "3",
+  "۴": "4",
+  "۵": "5",
+  "۶": "6",
+  "۷": "7",
+  "۸": "8",
+  "۹": "9",
+  "٠": "0",
+  "١": "1",
+  "٢": "2",
+  "٣": "3",
+  "٤": "4",
+  "٥": "5",
+  "٦": "6",
+  "٧": "7",
+  "٨": "8",
+  "٩": "9",
+};
 
 function FilterLoading() {
   return (
@@ -29,6 +55,83 @@ function FilterLoading() {
       spin
     />
   );
+}
+
+function normalizeSearchText(text) {
+  return String(text)
+    .replace(/[\u064A\u0649]/g, "\u06CC")
+    .replace(/\u0643/g, "\u06A9")
+    .replace(/[۰-۹٠-٩]/g, (ch) => DIGIT_MAP[ch] ?? ch)
+    .replace(/\u200C/g, " ")
+    .toLowerCase();
+}
+
+function tokenizeSearch(text) {
+  return normalizeSearchText(text)
+    .split(SEARCH_SPLIT)
+    .map((token) => token.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""))
+    .filter(Boolean);
+}
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function buildQueryMatchers(queryTokens) {
+  return queryTokens.map(
+    (token) => new RegExp(`${TOKEN_BOUNDARY}${escapeRegex(token)}`, "u")
+  );
+}
+
+function optionMatchesQuery(opt, matchers) {
+  if (matchers.length === 0) return true;
+  return matchers.every((re) => re.test(opt.searchText));
+}
+
+function findHighlightRanges(searchText, queryTokens) {
+  if (!searchText || !queryTokens.length) return [];
+
+  const ranges = [];
+  for (const token of queryTokens) {
+    const re = new RegExp(`${TOKEN_BOUNDARY}${escapeRegex(token)}`, "gu");
+    let match;
+    while ((match = re.exec(searchText)) !== null) {
+      const start = match.index + match[0].length - token.length;
+      ranges.push([start, start + token.length]);
+      if (match[0].length === 0) re.lastIndex += 1;
+    }
+  }
+
+  if (ranges.length <= 1) return ranges;
+
+  ranges.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const merged = [[ranges[0][0], ranges[0][1]]];
+  for (let i = 1; i < ranges.length; i++) {
+    const last = merged[merged.length - 1];
+    const cur = ranges[i];
+    if (cur[0] <= last[1]) last[1] = Math.max(last[1], cur[1]);
+    else merged.push([cur[0], cur[1]]);
+  }
+  return merged;
+}
+
+function renderHighlightedLabel(label, ranges) {
+  if (!ranges.length) return label;
+
+  const nodes = [];
+  let cursor = 0;
+  for (let i = 0; i < ranges.length; i++) {
+    const [start, end] = ranges[i];
+    if (start > cursor) nodes.push(label.slice(cursor, start));
+    nodes.push(
+      <mark key={`${start}-${end}`} className="filter-checkbox-list__mark">
+        {label.slice(start, end)}
+      </mark>
+    );
+    cursor = end;
+  }
+  if (cursor < label.length) nodes.push(label.slice(cursor));
+  return nodes;
 }
 
 function buildOptionIndex(data) {
@@ -41,20 +144,20 @@ function buildOptionIndex(data) {
     indexedOptions[i] = {
       value: item.value,
       label,
-      searchText: label.toLowerCase(),
+      searchText: normalizeSearchText(label),
     };
   }
 
   return { indexedOptions, totalCount: source.length };
 }
 
-function scanSearchMatches(indexedOptions, query, fromIndex, targetCount) {
+function scanSearchMatches(indexedOptions, matchers, fromIndex, targetCount) {
   const matches = [];
   let i = fromIndex;
 
   while (i < indexedOptions.length && matches.length < targetCount) {
     const opt = indexedOptions[i++];
-    if (opt.searchText.includes(query)) {
+    if (optionMatchesQuery(opt, matchers)) {
       matches.push(opt);
     }
   }
@@ -92,7 +195,22 @@ function getVirtualWindow(totalScrollItems, loadedCount, scrollTop) {
 }
 
 const FilterCheckboxRow = React.memo(
-  function FilterCheckboxRow({ label, value, checked, onToggle }) {
+  function FilterCheckboxRow({
+    label,
+    searchText,
+    value,
+    checked,
+    onToggle,
+    queryTokens,
+  }) {
+    const highlighted = useMemo(() => {
+      if (!queryTokens?.length) return label;
+      return renderHighlightedLabel(
+        label,
+        findHighlightRanges(searchText, queryTokens)
+      );
+    }, [label, searchText, queryTokens]);
+
     return (
       <div
         className={
@@ -110,7 +228,7 @@ const FilterCheckboxRow = React.memo(
           }}
         >
           <span className="filter-checkbox-list__label" title={label}>
-            {label}
+            {highlighted}
           </span>
         </Checkbox>
       </div>
@@ -119,9 +237,25 @@ const FilterCheckboxRow = React.memo(
   (prev, next) =>
     prev.value === next.value &&
     prev.label === next.label &&
+    prev.searchText === next.searchText &&
     prev.checked === next.checked &&
-    prev.onToggle === next.onToggle
+    prev.onToggle === next.onToggle &&
+    prev.queryTokens === next.queryTokens
 );
+
+function renderRows(items, selectedSet, onToggle, queryTokens) {
+  return items.map((item) => (
+    <FilterCheckboxRow
+      key={String(item.value)}
+      label={item.label}
+      searchText={item.searchText}
+      value={item.value}
+      checked={selectedSet.has(String(item.value))}
+      onToggle={onToggle}
+      queryTokens={queryTokens}
+    />
+  ));
+}
 
 const FilterScrollList = React.memo(function FilterScrollList({
   items,
@@ -132,6 +266,7 @@ const FilterScrollList = React.memo(function FilterScrollList({
   isLoadingMore,
   onScroll,
   scrollRef,
+  queryTokens,
 }) {
   const [scrollTop, setScrollTop] = useState(0);
   const rafRef = useRef(null);
@@ -193,21 +328,11 @@ const FilterScrollList = React.memo(function FilterScrollList({
       <div
         className="filter-checkbox-list__inner"
         style={{
-          // Must be `height` (not maxHeight) so long lists get a real scrollbar.
-          // Short lists stay short: totalHeight = n * ITEM_HEIGHT (< LIST_HEIGHT).
           height: useVirtual ? windowRange.totalHeight : undefined,
         }}
       >
         <div style={{ paddingTop: windowRange.offsetY }}>
-          {visibleItems.map((item) => (
-            <FilterCheckboxRow
-              key={String(item.value)}
-              label={item.label}
-              value={item.value}
-              checked={selectedSet.has(String(item.value))}
-              onToggle={onToggle}
-            />
-          ))}
+          {renderRows(visibleItems, selectedSet, onToggle, queryTokens)}
         </div>
       </div>
 
@@ -222,14 +347,6 @@ const FilterScrollList = React.memo(function FilterScrollList({
 
 function FilterStatus({ mode, totalCount, matchCount, hasMore, isLoadingMore, t }) {
   const formattedTotal = totalCount.toLocaleString();
-
-  if (mode === "empty") {
-    return (
-      <Typography.Text type="secondary" className="filter-checkbox-list__status">
-        {t.FILTER_NO_RESULTS}
-      </Typography.Text>
-    );
-  }
 
   if (mode === "browse") {
     return (
@@ -257,7 +374,14 @@ function FilterStatus({ mode, totalCount, matchCount, hasMore, isLoadingMore, t 
   return null;
 }
 
-function FilterCheckboxList({ data, selectedKeys, setSelectedKeys }) {
+function FilterCheckboxList({
+  data,
+  selectedKeys,
+  setSelectedKeys,
+  confirm,
+  close,
+  hideActions = false,
+}) {
   const { t } = useLanguage();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
@@ -278,15 +402,28 @@ function FilterCheckboxList({ data, selectedKeys, setSelectedKeys }) {
     [data]
   );
 
+  const optionsByKey = useMemo(() => {
+    const map = new Map();
+    for (const opt of indexedOptions) map.set(String(opt.value), opt);
+    return map;
+  }, [indexedOptions]);
+
   const selectedSet = useMemo(() => {
     const keys = Array.isArray(selectedKeys) ? selectedKeys : [];
     return new Set(keys.map((k) => String(k)));
   }, [selectedKeys]);
 
-  const query = debouncedSearch.trim().toLowerCase();
+  const queryTokens = useMemo(
+    () => tokenizeSearch(debouncedSearch),
+    [debouncedSearch]
+  );
+  const queryMatchers = useMemo(
+    () => buildQueryMatchers(queryTokens),
+    [queryTokens]
+  );
   const isSearching = search.trim() !== debouncedSearch.trim();
   const isLarge = totalCount > LARGE_DATASET_THRESHOLD;
-  const isSearchMode = query.length > 0;
+  const isSearchMode = queryTokens.length > 0;
 
   useEffect(() => {
     setScanTarget(INITIAL_SCAN_COUNT);
@@ -297,7 +434,7 @@ function FilterCheckboxList({ data, selectedKeys, setSelectedKeys }) {
     searchPoolRef.current = [];
     setIsLoadingMore(false);
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
-  }, [query, indexedOptions]);
+  }, [queryTokens, indexedOptions]);
 
   useEffect(() => {
     if (!isSearchMode) return;
@@ -316,7 +453,7 @@ function FilterCheckboxList({ data, selectedKeys, setSelectedKeys }) {
     while (pool.length < needed && index < indexedOptions.length) {
       const { matches, nextIndex } = scanSearchMatches(
         indexedOptions,
-        query,
+        queryMatchers,
         index,
         needed - pool.length
       );
@@ -330,18 +467,37 @@ function FilterCheckboxList({ data, selectedKeys, setSelectedKeys }) {
     setScanDone(done);
     setSearchPool(pool);
     setIsLoadingMore(false);
-  }, [isSearchMode, query, scanTarget, indexedOptions]);
+  }, [isSearchMode, queryMatchers, scanTarget, indexedOptions]);
 
-  const listItems = isSearchMode ? searchPool : indexedOptions;
+  const pinnedItems = useMemo(() => {
+    const keys = Array.isArray(selectedKeys) ? selectedKeys : [];
+    const items = [];
+    for (const key of keys) {
+      const opt = optionsByKey.get(String(key));
+      if (opt) items.push(opt);
+    }
+    return items;
+  }, [selectedKeys, optionsByKey]);
+
+  const restItems = useMemo(() => {
+    const source = isSearchMode ? searchPool : indexedOptions;
+    if (selectedSet.size === 0) return source;
+    return source.filter((item) => !selectedSet.has(String(item.value)));
+  }, [isSearchMode, searchPool, indexedOptions, selectedSet]);
 
   const totalScrollItems = useMemo(() => {
     if (isSearchMode) {
-      return scanDone ? searchPool.length : totalCount;
+      return scanDone ? restItems.length : totalCount;
     }
-    return totalCount;
-  }, [isSearchMode, scanDone, searchPool.length, totalCount]);
+    return restItems.length;
+  }, [isSearchMode, scanDone, restItems.length, totalCount]);
 
   const searchHasMore = isSearchMode && !scanDone;
+
+  const allResultsSelected = useMemo(() => {
+    if (!isSearchMode || !scanDone || searchPool.length === 0) return false;
+    return searchPool.every((item) => selectedSet.has(String(item.value)));
+  }, [isSearchMode, scanDone, searchPool, selectedSet]);
 
   const onScroll = useCallback(
     (_e, scrollTop) => {
@@ -380,6 +536,84 @@ function FilterCheckboxList({ data, selectedKeys, setSelectedKeys }) {
     [setSelectedKeys]
   );
 
+  const onSelectAllResults = useCallback(() => {
+    let pool = searchPoolRef.current;
+    let index = scanIndexRef.current;
+
+    if (index < indexedOptions.length) {
+      const { matches, nextIndex } = scanSearchMatches(
+        indexedOptions,
+        queryMatchers,
+        index,
+        indexedOptions.length
+      );
+      pool = pool.concat(matches);
+      index = nextIndex;
+      searchPoolRef.current = pool;
+      scanIndexRef.current = index;
+      setSearchPool(pool);
+      setScanDone(true);
+      scanTargetRef.current = Math.max(pool.length, INITIAL_SCAN_COUNT);
+      setScanTarget(scanTargetRef.current);
+    }
+
+    const keys = Array.isArray(selectedKeysRef.current)
+      ? [...selectedKeysRef.current]
+      : [];
+    const fullySelected =
+      pool.length > 0 &&
+      pool.every((item) => keys.some((k) => String(k) === String(item.value)));
+
+    if (fullySelected) {
+      const remove = new Set(pool.map((item) => String(item.value)));
+      setSelectedKeys(keys.filter((k) => !remove.has(String(k))));
+      return;
+    }
+
+    const have = new Set(keys.map((k) => String(k)));
+    const next = [...keys];
+    for (const item of pool) {
+      const key = String(item.value);
+      if (!have.has(key)) {
+        next.push(item.value);
+        have.add(key);
+      }
+    }
+    setSelectedKeys(next);
+  }, [indexedOptions, queryMatchers, setSelectedKeys]);
+
+  const applyFilter = useCallback(() => {
+    if (hideActions) return;
+    confirm?.();
+    close?.();
+  }, [hideActions, confirm, close]);
+
+  const onKeyDown = useCallback(
+    (e) => {
+      if (e.key === "Enter") {
+        if (hideActions) return;
+        e.preventDefault();
+        applyFilter();
+        return;
+      }
+
+      if (e.key !== "Escape") return;
+
+      e.stopPropagation();
+      e.nativeEvent.stopImmediatePropagation?.();
+      if (search) {
+        e.preventDefault();
+        setSearch("");
+        return;
+      }
+      if (!hideActions) {
+        e.preventDefault();
+        close?.();
+      }
+    },
+    [hideActions, applyFilter, search, close]
+  );
+
   const statusMode = useMemo(() => {
     if (isSearchMode && searchPool.length === 0 && scanDone) return "empty";
     if (isSearchMode) return "search";
@@ -393,17 +627,21 @@ function FilterCheckboxList({ data, selectedKeys, setSelectedKeys }) {
   );
 
   const showSearch = totalCount > 10 || search.length > 0;
-  const emptyText = statusMode === "empty" ? t.FILTER_NO_RESULTS : t.FILTER_NO_ITEMS;
+  const showSelectAll =
+    isSearchMode && (searchPool.length > 0 || !scanDone);
+  const emptyText =
+    statusMode === "empty" ? t.FILTER_NO_RESULTS : t.FILTER_NO_ITEMS;
 
   return (
     <div
       className="filter-checkbox-list"
       style={{ width: listWidth }}
+      onKeyDown={onKeyDown}
     >
       {showSearch && (
         <Input
-          size="small"
           className="filter-checkbox-list__search"
+          autoFocus={!hideActions}
           placeholder={
             isLarge
               ? t.FILTER_SEARCH_ITEMS.replace("{count}", totalCount.toLocaleString())
@@ -416,27 +654,69 @@ function FilterCheckboxList({ data, selectedKeys, setSelectedKeys }) {
         />
       )}
 
-      {statusMode && (
-        <FilterStatus
-          mode={statusMode}
-          totalCount={totalCount}
-          matchCount={searchPool.length}
-          hasMore={searchHasMore}
-          isLoadingMore={isLoadingMore}
-          t={t}
-        />
+      {(statusMode && statusMode !== "empty") || showSelectAll ? (
+        <div className="filter-checkbox-list__toolbar">
+          {statusMode && statusMode !== "empty" ? (
+            <FilterStatus
+              mode={statusMode}
+              totalCount={totalCount}
+              matchCount={searchPool.length}
+              hasMore={searchHasMore}
+              isLoadingMore={isLoadingMore}
+              t={t}
+            />
+          ) : (
+            <span />
+          )}
+          {showSelectAll && (
+            <Button
+              type="link"
+              size="small"
+              className="filter-checkbox-list__select-all"
+              onClick={onSelectAllResults}
+            >
+              {allResultsSelected
+                ? t.FILTER_UNSELECT_ALL_RESULTS
+                : t.FILTER_SELECT_ALL_RESULTS}
+            </Button>
+          )}
+        </div>
+      ) : null}
+
+      {pinnedItems.length > 0 && (
+        <div className="filter-checkbox-list__pinned">
+          <div className="filter-checkbox-list__pinned-label">
+            {t.FILTER_SELECTED_SECTION.replace(
+              "{count}",
+              pinnedItems.length.toLocaleString()
+            )}
+          </div>
+          <div
+            className="filter-checkbox-list__pinned-list mp-scrollbar"
+            style={{ maxHeight: PINNED_MAX_HEIGHT }}
+          >
+            {renderRows(pinnedItems, selectedSet, onToggle, queryTokens)}
+          </div>
+        </div>
       )}
 
-      <FilterScrollList
-        items={listItems}
-        totalScrollItems={totalScrollItems}
-        selectedSet={selectedSet}
-        onToggle={onToggle}
-        emptyText={emptyText}
-        isLoadingMore={isLoadingMore && isSearchMode}
-        onScroll={onScroll}
-        scrollRef={scrollRef}
-      />
+      {!(
+        restItems.length === 0 &&
+        pinnedItems.length > 0 &&
+        statusMode !== "empty"
+      ) && (
+        <FilterScrollList
+          items={restItems}
+          totalScrollItems={totalScrollItems}
+          selectedSet={selectedSet}
+          onToggle={onToggle}
+          emptyText={emptyText}
+          isLoadingMore={isLoadingMore && isSearchMode}
+          onScroll={onScroll}
+          scrollRef={scrollRef}
+          queryTokens={queryTokens}
+        />
+      )}
     </div>
   );
 }

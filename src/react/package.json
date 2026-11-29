@@ -38,9 +38,7 @@
     "dev": "vite --host",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "sync:root": "node scripts/sync-root-package-json.mjs",
-    "postinstall": "node scripts/sync-root-package-json.mjs"
+    "preview": "vite preview"
   },
   "eslintConfig": {
     "extends": [

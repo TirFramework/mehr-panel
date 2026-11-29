@@ -70,7 +70,10 @@ export default function useIndexPage() {
 
   const handleChangeTable = useCallback(
     (p, filters, sorter, extra) => {
-      filters = helpers.removeNullFromObject(filters);
+      filters = helpers.normalizeFiltersForApi(
+        helpers.removeNullFromObject(filters),
+        pageData?.cols
+      );
       const sorterObj = Array.isArray(sorter) ? sorter[0] : sorter;
 
       let orderBy = {};
@@ -102,7 +105,7 @@ export default function useIndexPage() {
         sorter: orderBy,
       });
     },
-    [pagination, pageModule, setPagination]
+    [pagination, pageModule, setPagination, pageData?.cols]
   );
 
   const onSearch = useCallback(

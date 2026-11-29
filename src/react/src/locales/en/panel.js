@@ -163,6 +163,9 @@ export default {
   FILTER_ITEMS_COUNT: "{count} items",
   FILTER_RESULTS_COUNT: "{count} result(s)",
   FILTER_SCROLL_FOR_MORE: " — scroll for more",
+  FILTER_SELECT_ALL_RESULTS: "Select all results",
+  FILTER_UNSELECT_ALL_RESULTS: "Unselect results",
+  FILTER_SELECTED_SECTION: "Selected ({count})",
   SEARCH_PLACEHOLDER: "Search…",
   SEARCH_FIELDS: "Search: {fields}",
 

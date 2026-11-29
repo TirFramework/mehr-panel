@@ -10,22 +10,16 @@ class PackageJsonManifest
     }
 
     /**
+     * Extra Laravel Vite root deps merged into the application package.json.
+     *
      * @return array<string, string>
      */
     private static function laravelRootDevDependencies(): array
     {
-        $path = __DIR__ . '/../react/scripts/laravel-root-dev-deps.json';
-
-        if (! is_file($path)) {
-            return [
-                'concurrently' => '^9.0.1',
-                'laravel-vite-plugin' => '^2.0.0',
-            ];
-        }
-
-        $decoded = json_decode((string) file_get_contents($path), true);
-
-        return is_array($decoded) ? $decoded : [];
+        return [
+            'concurrently' => '^9.0.1',
+            'laravel-vite-plugin' => '^3.2.1',
+        ];
     }
 
     /**
@@ -55,10 +49,6 @@ class PackageJsonManifest
             if (isset($manifest[$section]) && is_array($manifest[$section])) {
                 ksort($manifest[$section]);
             }
-        }
-
-        if (isset($manifest['scripts']) && is_array($manifest['scripts'])) {
-            unset($manifest['scripts']['sync:root'], $manifest['scripts']['postinstall']);
         }
 
         return $manifest;

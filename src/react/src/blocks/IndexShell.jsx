@@ -288,7 +288,8 @@ function IndexShell({
               <Col flex="none" className="gutter-row page-index__actions">
                 <Space>
                   <Slot name="IndexToolbar" pageModule={pageModule} />
-                  {pageData?.configs?.ed?.create && (
+                  {(pageData?.configs?.actions ?? pageData?.configs?.ed)
+                    ?.create && (
                     <Link to={`/${Config.prefix}/${pageModule}/create-edit`}>
                       <Button
                         size="large"
@@ -310,7 +311,9 @@ function IndexShell({
                       type={btn.action}
                       form={form}
                       loading={pageDataQuery.isLoading}
-                      actions={pageData?.configs?.ed}
+                      actions={
+                        pageData?.configs?.actions ?? pageData?.configs?.ed
+                      }
                     />
                   ))}
                 </Space>

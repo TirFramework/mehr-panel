@@ -195,9 +195,11 @@ export function useIndexCardsFilters(index) {
       }
     });
 
+    const normalized = helpers.normalizeFiltersForApi(filters, filterableCols);
+
     setPagination({
       ...pagination,
-      filters,
+      filters: normalized,
       current: 1,
       key: pageModule,
     });

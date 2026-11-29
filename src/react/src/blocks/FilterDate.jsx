@@ -126,6 +126,9 @@ function FilterDate({
           data={data}
           selectedKeys={keys}
           setSelectedKeys={setSelectedKeys}
+          confirm={confirm}
+          close={close}
+          hideActions={hideActions}
         />
       )}
 

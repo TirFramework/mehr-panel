@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { createActionsColumn } from "../components/TableActions";
 import { useLanguage } from "../context/LanguageContext";
+import { filterValueForTable } from "../lib/helpers";
 
 /**
  * Hook to manage table columns with filtering and showAllSwitch support
@@ -27,7 +28,10 @@ export const useTableColumns = (pageData, pagination, form) => {
         .filter((col) => columns.includes(col.fieldName))
         .map((col) => ({
           ...col,
-          filteredValue: pagination.filters?.[col.fieldName] || null,
+          filteredValue: filterValueForTable(
+            col,
+            pagination.filters?.[col.fieldName]
+          ),
           sortOrder:
             pagination?.sorter?.field === col.fieldName
               ? pagination?.sorter.order
@@ -40,7 +44,10 @@ export const useTableColumns = (pageData, pagination, form) => {
     // Map columns with filters and sorters
     const newData = pageData.cols.map((col) => ({
       ...col,
-      filteredValue: pagination.filters?.[col.fieldName] || null,
+      filteredValue: filterValueForTable(
+        col,
+        pagination.filters?.[col.fieldName]
+      ),
       sortOrder:
         pagination?.sorter?.field === col.fieldName
           ? pagination?.sorter.order

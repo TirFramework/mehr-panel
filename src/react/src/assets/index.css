@@ -22,6 +22,8 @@
   --mp-radius-lg: 14px;
   --mp-transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   --mp-table-row-hover: #eef0fe;
+  --mp-filter-item-hover: rgba(15, 23, 42, 0.04);
+  --mp-filter-item-selected: rgba(99, 102, 241, 0.12);
   --mp-table-header-font-size: 13px;
   --mp-table-header-font-weight: 600;
   --mp-table-header-letter-spacing: 0.03em;
@@ -45,10 +47,18 @@ body.dark-mode {
   --mp-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3);
   --mp-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.4);
   --mp-table-row-hover: #243049;
+  --mp-filter-item-hover: rgba(255, 255, 255, 0.06);
+  --mp-filter-item-selected: rgba(129, 140, 248, 0.22);
 }
 
 [dir="rtl"] {
   --mp-header-gradient-angle: 265deg;
+}
+
+/* Keep Recharts layout math in LTR in both generic and RTL-scoped usage. */
+[dir="rtl"] .recharts-responsive-container,
+.recharts-responsive-container {
+  direction: ltr;
 }
 
 /* ─── Base ─── */
@@ -1389,15 +1399,15 @@ body.dark-mode .not-found-page__glow--2 {
 
 .filter-checkbox-list__search.ant-input-affix-wrapper,
 .filter-checkbox-list > .ant-input-affix-wrapper {
-  margin-bottom: 4px;
-  padding-block: 0;
-  min-height: 24px;
-  font-size: 12px;
+  margin-bottom: 8px;
+  padding: 6px 11px;
+  min-height: 36px;
+  font-size: 14px;
 }
 
 .filter-checkbox-list__search.ant-input-affix-wrapper input,
 .filter-checkbox-list > .ant-input-affix-wrapper input {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .filter-checkbox-list__search.ant-input-affix-wrapper:hover,
@@ -1416,7 +1426,38 @@ body.dark-mode .not-found-page__glow--2 {
   display: block;
   font-size: 11px;
   line-height: 1.4;
-  margin-bottom: 4px;
+  margin-bottom: 0;
+}
+
+.filter-checkbox-list__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  min-height: 22px;
+}
+
+.filter-checkbox-list__select-all {
+  padding-inline: 0 !important;
+  height: auto !important;
+  font-size: 12px !important;
+}
+
+.filter-checkbox-list__pinned {
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--mp-border);
+}
+
+.filter-checkbox-list__pinned-label {
+  font-size: 11px;
+  color: var(--mp-text-muted);
+  padding: 0 8px 4px;
+}
+
+.filter-checkbox-list__pinned-list {
+  overflow-y: auto;
 }
 
 .filter-checkbox-list__scroll {
@@ -1474,26 +1515,28 @@ body.dark-mode .not-found-page__glow--2 {
 }
 
 .filter-checkbox-list__item {
-  height: 32px;
+  min-height: 48px;
+  height: 48px;
   display: flex;
-  align-items: center;
-  padding: 0 8px;
+  align-items: flex-start;
+  padding: 6px 8px;
   margin: 0 4px;
   border-radius: 4px;
   cursor: pointer;
+  box-sizing: border-box;
   transition: background 0.15s ease;
 }
 
 .filter-checkbox-list__item:hover {
-  background: rgba(0, 0, 0, 0.04);
+  background: var(--mp-filter-item-hover);
 }
 
 .filter-checkbox-list__item--selected {
-  background: #e6f4ff;
+  background: var(--mp-filter-item-selected);
 }
 
 .filter-checkbox-list__item--selected:hover {
-  background: #e6f4ff;
+  background: var(--mp-filter-item-selected);
 }
 
 .filter-checkbox-list__item .ant-checkbox-inner {
@@ -1510,16 +1553,33 @@ body.dark-mode .not-found-page__glow--2 {
   width: 100%;
   margin-inline-start: 0;
   max-width: 100%;
-  align-items: center;
+  align-items: flex-start;
+}
+
+.filter-checkbox-list__item .ant-checkbox {
+  top: 2px;
 }
 
 .filter-checkbox-list__label {
-  display: block;
-  flex: 1;
-  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.35;
+  font-size: 13px;
+  word-break: break-word;
+}
+
+.filter-checkbox-list__mark {
+  background: rgba(99, 102, 241, 0.28);
+  color: inherit;
+  padding: 0 1px;
+  border-radius: 2px;
+}
+
+body.dark-mode .filter-checkbox-list__mark {
+  background: rgba(129, 140, 248, 0.4);
 }
 
 .table-row__save {
