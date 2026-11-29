@@ -45,7 +45,7 @@ const Config = {
   storage: readPanelSetting("storage", env.MEHR_PANEL_API_STORAGE, "/storage"),
   tinyemcApiKey: readPanelSetting("tinyemcApiKey", env.MEHR_PANEL_TINYEMC),
   prefix: panelName,
-  panelVersion: "12.8.87",
+  panelVersion: "12.8.88",
   interactionCharacter: readPanelSetting(
     "interactionCharacter",
     env.MEHR_PANEL_INTERACTION_CHARACTER,
