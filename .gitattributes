@@ -1,0 +1,4 @@
+/src/react/.env export-ignore
+/src/react/.env.* export-ignore
+/src/react/node_modules export-ignore
+/src/react/dist export-ignore

@@ -3,6 +3,7 @@ import { Card, Layout, Typography } from "antd";
 import { GithubOutlined } from "@ant-design/icons";
 import Config from "../constants/config";
 import Slot from "../components/Slot";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 
 /**
  * Shared chrome for login / forgot-password.
@@ -23,6 +24,9 @@ function AuthShell({
   return (
     <Layout>
       <Layout.Content className={className}>
+        <div className="auth-shell__lang" aria-live="polite">
+          <LanguageSwitcher />
+        </div>
         <Card>
           <Slot name="LoginHeader" />
           {header}

@@ -33,6 +33,8 @@ function ensureBuildPanelGitignore() {
 }
 
 export default defineConfig({
+  envPrefix: "MEHR_PANEL_",
+
   plugins: [
     react(),
     laravel({

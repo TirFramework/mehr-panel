@@ -7,6 +7,9 @@
         content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Admin Panel</title>
+    <script>
+        window.__MEHR_PANEL_CONFIG__ = @json(config('mehr-panel.frontend', []));
+    </script>
     @viteReactRefresh
     @vite(['resources/admin/src/assets/index.css', 'resources/admin/src/assets/custom.css', 'resources/admin/src/main.jsx'], 'build-panel')
 </head>

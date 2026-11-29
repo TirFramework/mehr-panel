@@ -24,7 +24,7 @@ export function loadDynamicPages(dynamicPagesPath) {
 
 export function dynamicPagesDefine(dynamicPages) {
   return {
-    "import.meta.env.VITE_DYNAMIC_PAGES": JSON.stringify(
+    "import.meta.env.MEHR_PANEL_DYNAMIC_PAGES": JSON.stringify(
       JSON.stringify(dynamicPages)
     ),
   };

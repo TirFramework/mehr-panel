@@ -5,7 +5,7 @@ import List from "./List";
 
 /**
  * Module index URL (`/:panel/:pageModule`).
- * Picks table or list from `VITE_APP_INDEX_VIEW` (default: table).
+ * Picks table or list from `MEHR_PANEL_INDEX_VIEW` (default: table).
  *
  * Dedicated routes always work regardless of env:
  *   /:panel/:pageModule/table

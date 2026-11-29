@@ -6,6 +6,7 @@ import { clearApiToken } from "../lib/authToken";
 import * as api from "../api";
 import Config from "../constants/config";
 import { useLanguage } from "../context/LanguageContext";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 
 const { Header } = Layout;
 
@@ -35,7 +36,8 @@ export default function DefaultTopHeader({ username, name }) {
           </Typography.Title>
         </Col>
         <Col>
-          <Space>
+          <Space align="center">
+            <LanguageSwitcher variant="header" />
             <div className="username">{username}</div>
             <Button onClick={logout} icon={<LogoutOutlined />}>
               <span className="logout-text">{t.LOGOUT}</span>

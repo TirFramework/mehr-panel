@@ -3,8 +3,14 @@
 namespace Tir\MehrPanel;
 
 
+use Illuminate\Console\Events\CommandFinished;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Tir\MehrPanel\Console\MergeEnvCommand;
 use Tir\MehrPanel\Console\MergePackageJsonCommand;
+use Tir\MehrPanel\Console\PublishReactAssetsCommand;
+use Tir\MehrPanel\Console\VendorPublishEnvHook;
+use Tir\MehrPanel\Console\VendorPublishReactHook;
 
 class MehrPanelServiceProvider extends ServiceProvider
 {
@@ -32,7 +38,14 @@ class MehrPanelServiceProvider extends ServiceProvider
     {
 
         if ($this->app->runningInConsole()) {
-            $this->commands([MergePackageJsonCommand::class]);
+            $this->commands([
+                MergeEnvCommand::class,
+                MergePackageJsonCommand::class,
+                PublishReactAssetsCommand::class,
+            ]);
+
+            Event::listen(CommandFinished::class, [VendorPublishReactHook::class, 'handle']);
+            Event::listen(CommandFinished::class, [VendorPublishEnvHook::class, 'handle']);
         }
 
         $this->loadRoutesFrom(__DIR__ . '/Routes/web.php');
@@ -42,7 +55,6 @@ class MehrPanelServiceProvider extends ServiceProvider
         // $this->loadTranslationsFrom(__DIR__ . '/Resources/Lang/', 'first-panel');
 
         $this->publishes([
-            __DIR__ . '/react' => base_path('resources/admin/'),
             __DIR__ . '/vite.config.js' => base_path('vite.config.js'),
             __DIR__ . '/vite-helpers.js' => base_path('vite-helpers.js'),
             __DIR__ . '/public' => base_path('public'),

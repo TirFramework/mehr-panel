@@ -11,9 +11,13 @@ import "dayjs/locale/fa";
 import "dayjs/locale/de";
 import Config from "../constants/config";
 import { getLocaleMeta } from "../constants/locales";
+import {
+  readStoredPanelLang,
+  writeStoredPanelLang,
+} from "../lib/panelLang";
 import { allTranslations } from "./translations";
 
-const defaultLang = Config.defaultLang;
+const defaultLang = readStoredPanelLang() ?? Config.defaultLang;
 const defaultLocaleMeta = getLocaleMeta(defaultLang);
 
 document.documentElement.dir = defaultLocaleMeta.dir;
@@ -34,14 +38,26 @@ export const LanguageProvider = ({ children }) => {
     setT(updatedLangTranslations);
   };
 
-  const changeLanguage = useCallback((newLang) => {
-    if (!allTranslations[newLang]) {
+  const syncLanguage = useCallback((newLang) => {
+    if (!allTranslations[newLang] || !Config.locales.includes(newLang)) {
       return;
     }
 
     setLang(newLang);
     setT(allTranslations[newLang]);
   }, []);
+
+  const changeLanguage = useCallback(
+    (newLang) => {
+      if (!allTranslations[newLang] || !Config.locales.includes(newLang)) {
+        return;
+      }
+
+      writeStoredPanelLang(newLang);
+      syncLanguage(newLang);
+    },
+    [syncLanguage]
+  );
 
   const localeMeta = useMemo(() => getLocaleMeta(lang), [lang]);
 
@@ -59,6 +75,7 @@ export const LanguageProvider = ({ children }) => {
         antdLocale: localeMeta.antdLocale,
         t,
         changeLanguage,
+        syncLanguage,
         setTranslations,
       }}
     >

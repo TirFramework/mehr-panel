@@ -131,6 +131,7 @@ export default {
   LOGIN_ALT_IMAGE: "Login",
 
   // Shell
+  LANGUAGE: "Language",
   LOADING: "Loading",
   LOGOUT: "Logout",
   SIDEBAR_LOADING: "Loading…",

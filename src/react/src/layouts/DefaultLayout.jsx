@@ -13,22 +13,24 @@ import useLocalStorage from "../hooks/useLocalStorage";
 import { requestPushSubscription } from "../lib/webPush.js";
 import Config from "../constants/config.js";
 import { useLanguage } from "../context/LanguageContext";
+import { hasStoredPanelLang } from "../lib/panelLang";
 
 function DefaultLayout(props) {
   const addPushToken = useAddPushToken();
   const isFetching = useIsFetching();
   const [token, setToken] = useLocalStorage("panelPushSubscription");
   const [loading, setLoading] = useState(false);
-  const { changeLanguage, t, lang } = useLanguage();
+  const { syncLanguage, t, lang } = useLanguage();
 
   const { data, ...generalQuery } = useGeneralQuery();
 
-  // Apply the language sent by the backend as soon as the topbar data loads
+  // Backend locale applies when the user has not picked one in the language switcher
   useEffect(() => {
+    if (hasStoredPanelLang()) return;
     if (data?.lang && data.lang !== lang) {
-      changeLanguage(data.lang);
+      syncLanguage(data.lang);
     }
-  }, [data?.lang, lang, changeLanguage]);
+  }, [data?.lang, lang, syncLanguage]);
 
   return (
     <>
@@ -76,12 +78,12 @@ function DefaultLayout(props) {
         )}
       </div>
       {!token.token && Config.vapidPublicKey && (
-        <div className="firebase-notification-confirm">
+        <div className="panel-push-notification-confirm">
           <Alert
             showIcon={false}
             message={
               <>
-                <div className="firebase-notification-confirm__title">
+                <div className="panel-push-notification-confirm__title">
                   {t.NOTIFICATIONS_PROMPT}
                 </div>
                 <Row justify={"end"}>

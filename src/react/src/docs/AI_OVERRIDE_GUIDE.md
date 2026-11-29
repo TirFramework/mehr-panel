@@ -98,7 +98,7 @@ Create or edit **only** these:
 | `/:panel/:module/detail` | `"detail"` | `pages/Detail.jsx` | `detail.jsx` |
 | `/:panel/:module/create-edit` | `"create"` | `pages/Create.jsx` | `create-edit.jsx` |
 
-**Index default view (`VITE_APP_INDEX_VIEW`):** `table` (default if empty) or `list`.  
+**Index default view (`MEHR_PANEL_INDEX_VIEW`):** `table` (default if empty) or `list`.  
 The index URL renders that view; `/table` and `/list` always stay available as dedicated routes.  
 If there is no `index.jsx` override, Custom falls through to the env view’s override (`table.jsx` / `list.jsx`).
 
@@ -243,7 +243,7 @@ export default function IndexBody({ index }) {
 }
 ```
 
-**Note:** `/list` already uses cards via `pages/List.jsx`. Prefer `VITE_APP_INDEX_VIEW=list` (or the `/list` route) over replacing IndexBody on the index URL unless you need a custom grid on table mode.
+**Note:** `/list` already uses cards via `pages/List.jsx`. Prefer `MEHR_PANEL_INDEX_VIEW=list` (or the `/list` route) over replacing IndexBody on the index URL unless you need a custom grid on table mode.
 
 ### Samples
 
@@ -386,6 +386,569 @@ Example:
 
 `existent: false` → `Field` returns `null`.
 
+### Backend API — where the schema comes from
+
+The React app does **not** hard-code form layouts per module. The **Laravel / Tir CRUD backend** returns field definitions; the panel renders them via `Field.jsx`.
+
+| Screen | HTTP (typical) | Response shape (typical) |
+|--------|----------------|--------------------------|
+| Create form | `GET /api/v1/{module}/create` | `{ fields: Field[], validationMsg?: object, … }` |
+| Edit form | `GET /api/v1/{module}/{id}/edit` | same |
+| Detail | `GET /api/v1/{module}/{id}` | fields for read-only layout |
+| Index table | `GET /api/v1/{module}/data` + column meta | `{ cols: Column[], configs: … }` |
+
+Initial values: any field with `name` + `value` is applied to the Ant Design form (`blocks/Form.jsx` → `traverseFields`).
+
+Submit: `POST /api/v1/{module}` (create) or `PUT /api/v1/{module}/{id}` (update) with flat form values (nested / repeater keys may use dotted or indexed names — see `lib/helpers/onFinish.js` → `fixNumber`).
+
+**Panel env (Laravel):** UI language list and defaults come from `MEHR_PANEL_*` in the project `.env` (injected via `config/mehr-panel.php` → `window.__MEHR_PANEL_CONFIG__`). See README — not `resources/admin/.env`.
+
+### Field object — common schema keys
+
+Each entry in `fields[]` is spread into `<Field {...field} />` (plus form context props).
+
+| Key | Required | Purpose |
+|-----|----------|---------|
+| `type` | yes | Component key — built-in map in `Field.jsx` or `components/{type}.jsx` |
+| `name` | usually | Ant Design `Form.Item` name (omit for purely decorative types like `Blank`, `Button`) |
+| `display` | usual | Label / title text |
+| `value` | optional | Initial value (create/edit/detail) |
+| `defaultValue` | optional | Fallback initial value |
+| `options` | optional | Type-specific settings (object, or JSON **string** — some components parse twice) |
+| `rules` | optional | Validation — see below |
+| `creationRules` | optional | Extra rules when `pageType === "create"` |
+| `updateRules` | optional | Extra rules when `pageType === "edit"` |
+| `data` or `dataSet` | Select/Radio/Transfer | **Option list** `{ value, label, color? }[]` — not the table row |
+| `readonly` | optional | Read-only display |
+| `disable` | optional | Disabled input |
+| `col` | optional | Form grid width — full spec in **`docs/FIELD_COL.md`** |
+| `children` | optional | Nested fields for `type: "Group"` |
+| `existent` | optional | `false` → field not rendered |
+| `hideLabel` | optional | Force hide label (table sets this) |
+| `comment` | optional | `{ title, content }` — help tooltip on label |
+| `testId` | optional | `data-cy` for tests |
+| `relation` | optional | Relation metadata (Select / custom fields) |
+| `timezone` | optional | DatePicker: `[enableBoolean, tzString]` |
+
+Form context props added by the panel (do not send from backend): `pageType` (`create` \| `edit`), `form`, `table`, `record`, `rowIndex`, `id`.
+
+### Built-in `type` values (`components/Field.jsx`)
+
+These types are **registered in code** — you cannot override them by dropping `Text.jsx` etc.
+
+| Category | `type` values |
+|----------|----------------|
+| Inputs | `Text`, `Textarea`, `Number`, `Password`, `Select`, `Radio`, `Checkbox`, `Switch`, `ColorPicker`, `Slug`, `Editor` |
+| Date/time | `DatePicker`, `RangePicker` |
+| Files | `FileUploader` |
+| Layout | `Group`, `Blank`, `Link`, `Button` |
+| Form actions | `Submit`, `Cancel`, `SaveAndClose`, `Additional` |
+
+**Extra types shipped as separate files** (lazy-loaded when `type` matches filename): e.g. `Hidden`, `Transfer`, `Price`, `AI`, `Custom` — only if `components/{Type}.jsx` exists in the app.
+
+**New product types:** use a **new** `type` string + new `components/MyType.jsx` (see example above).
+
+### Validation rules
+
+`rules`, `creationRules`, and `updateRules` are merged by `separationRules` (`lib/helpers/index.js`).
+
+- **Laravel-style strings:** `"required"`, `"nullable"`, `"email"`, `"numeric"`, `"integer"`, `"min:3"`, `"max:255"`, `"between:1,10"`, `"size:8"`, `"alpha"`, `"alpha_num"`, `"digits:4"`, `"url"`, or pipe-combined `"required\|email"`.
+- **Ant Design objects:** `{ required: true }`, `{ type: "email" }`, `{ min: 0, max: 100 }`, `{ pattern: /…/ }`, etc.
+- Duplicate rule keys are merged (e.g. `min` takes the **stricter** value).
+
+`FileUploader` also reads `mimes:jpeg,png,pdf` from rules via `getAccept()`.
+
+### `options` — cross-cutting
+
+| Option | Effect |
+|--------|--------|
+| `options.hideLabel` | Hide label (schema-driven) |
+| `options.inlineLabel` | Label + control on one row |
+| `options.placeholder` | Input placeholder |
+| `options.comment` / top-level `comment` | Label help (see `fieldLabel.jsx`) |
+| `options.addonBefore` / `addonAfter` | Prefix/suffix chip (text or `<svg…>`) — **Input addons** cookbook |
+
+**Group** (`type: "Group"`): `children` array + `options` such as `plain`, `noCard`, `noBorder`, `borderless`, `showCard: false` (see `components/Group.jsx`).
+
+### `options` — Select
+
+- `data` / `dataSet`: `{ value, label, color? }[]` (sorted by label in UI).
+- `options.linkTemplate`: build link URL from selected value (detail routes).
+- Input addons: `addonBefore`, `addonAfter` (see `InputAddon.jsx` / `extractAddonOptions`).
+
+### `options` — Number
+
+- `separator` — thousands separator for display.
+- `allowLeadingZeros` — digit-only fields with leading zeros.
+- Passed through to `InputNumber` after extracting addon options.
+
+### `options` — Slug
+
+- `options.from` — source field name; slug starts locked and syncs from that field until the user unlocks (see `components/Slug.jsx`).
+
+### `options` — DatePicker & Jalali (Shamsi)
+
+**Use `type: "DatePicker"` only** — the panel picks Gregorian vs Jalali internally (`components/DatePicker.jsx`, `lib/jalaliGenerateConfig.js` → `resolveUseJalali`).
+
+**When the UI uses Jalali calendar:**
+
+| Condition | Jalali? |
+|-----------|---------|
+| Panel language is `fa` (Farsi) | **yes**, unless forced off |
+| `options.calendar: "gregory"` or `"gregorian"` | **no** |
+| `options.jalali: false` | **no** |
+| `options.calendar: "jalali"` or `"shamsi"` | **yes** (even if language is `en` / `de`) |
+| `options.jalali: true` | **yes** |
+
+**Common `options` for DatePicker:**
+
+| Option | Purpose |
+|--------|---------|
+| `dateFormat` | Display/submit format string (default `YYYY/MM/DD` jalali, `YYYY-MM-DD` gregorian) |
+| `showTime` | Time format string, e.g. `"HH:mm:ss"` — enables time picker |
+| `picker` | Ant Design picker mode: `"date"`, `"week"`, `"month"`, `"quarter"`, `"year"` |
+| `placeholder` | Placeholder text |
+| `disabledPast` | `true` → disable dates before today |
+
+**Backend examples:**
+
+```json
+{
+  "type": "DatePicker",
+  "name": "published_at",
+  "display": "تاریخ انتشار",
+  "value": "2025-01-15T10:30:00.000000Z",
+  "options": {
+    "calendar": "jalali",
+    "dateFormat": "YYYY/MM/DD",
+    "showTime": "HH:mm"
+  }
+}
+```
+
+```json
+{
+  "type": "DatePicker",
+  "name": "due_at",
+  "display": "Due date",
+  "options": {
+    "calendar": "gregorian",
+    "dateFormat": "YYYY-MM-DD"
+  }
+}
+```
+
+**Values:** ISO-like strings from the API are parsed with dayjs; jalali mode converts for display and editing. Table/detail read-only cells use the same rules via `blocks/Render.jsx` and `resolveUseJalali`.
+
+**Timezone:** top-level `timezone: [true, "Asia/Tehran"]` on the field enables timezone-aware parsing in `CustomDatePicker`.
+
+`RangePicker` exists as a built-in type but is a simpler wrapper — prefer two `DatePicker` fields or a custom type if you need Jalali ranges.
+
+### Index table columns (`cols`)
+
+From module index/data API (normalized in `lib/utils.jsx` → `getColsNormalize`).
+
+Typical column object:
+
+| Key | Purpose |
+|-----|---------|
+| `fieldName` | Row data key |
+| `dataIndex` | Dot path (split to array internally) |
+| `title` | Header text |
+| `field` | Full field schema (`type`, `display`, `options`, …) — passed to `Field` in cells |
+| `filterType` | `DatePicker`, `Select`, `Search`, `Slider`, … for filter UI |
+| `filters` | Filter options (Select labels mapped to `text`) |
+| `field.sortable` | Server sort |
+
+Cell render: `<Field {...col.field} value={cellValue} hideLabel record={row} id={rowPrimaryKey} readonly={!inlineEdit} />` — **never** set `data` to the row.
+
+Column width: `field.options.width` (fixed), `minWidth`, `maxWidth` (default cap 400).
+
+### Input addons — icon / text / SVG before or after the control
+
+Used by: **`Text`**, **`Textarea`**, **`Number`**, **`Password`**, **`Select`**, **`Slug`**, **`Price`**, **`AI`** (`components/InputAddon.jsx`).
+
+Put these **inside `options`** (object or JSON string):
+
+| Key | Effect |
+|-----|--------|
+| `addonBefore` | Shown in a compact button-style slot **before** the input |
+| `addonAfter` | Same **after** the input |
+
+**Rendering rules (`renderAddonContent`):**
+
+1. **Plain string** (not SVG) → shown as text (emoji, currency symbol, URL prefix, …).
+2. **String that starts with `<svg`** (after trim) → injected as HTML (`dangerouslySetInnerHTML`) — use for **inline SVG icons** from the backend.
+3. Anything else → returned as-is (rare from JSON; mainly for custom React fields).
+
+Remaining keys in `options` (except label aliases) are passed to the underlying Ant Design control as `inputOptions` (e.g. `maxLength`, `showCount`, `mode` for Select lives outside addon keys — Select uses `data` at field top level).
+
+**Example — text label before input (phone prefix):**
+
+```json
+{
+  "type": "Text",
+  "name": "mobile",
+  "display": "Mobile",
+  "col": 12,
+  "rules": ["required"],
+  "options": {
+    "addonBefore": "+98",
+    "placeholder": "9123456789"
+  }
+}
+```
+
+**Example — emoji / short symbol after input:**
+
+```json
+{
+  "type": "Number",
+  "name": "weight_kg",
+  "display": "Weight",
+  "options": {
+    "addonAfter": "kg",
+    "separator": ","
+  }
+}
+```
+
+**Example — SVG icon before input (backend sends markup string):**
+
+Escape quotes in real JSON APIs. The string must **start with `<svg`**:
+
+```json
+{
+  "type": "Text",
+  "name": "website",
+  "display": "Website",
+  "options": {
+    "addonBefore": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg>",
+    "placeholder": "https://"
+  }
+}
+```
+
+**Security:** only trusted backend/admin content should send SVG HTML.
+
+**Example — `Price` type** (currency defaults to `addonBefore` when `options.currency` is set — see `components/Price.jsx`):
+
+```json
+{
+  "type": "Price",
+  "name": "amount",
+  "display": "Amount",
+  "value": 120000,
+  "options": {
+    "currency": "IRR"
+  }
+}
+```
+
+### Backend cookbook — JSON examples by `type`
+
+Minimal patterns the backend can copy. Adjust `name`, `rules`, `col` as needed. See **`docs/FIELD_COL.md`** for `col`.
+
+#### `Text` / `Textarea` / `Password`
+
+```json
+{
+  "type": "Text",
+  "name": "title",
+  "display": "Title",
+  "value": "",
+  "col": "full",
+  "rules": ["required", "max:255"],
+  "options": {
+    "placeholder": "Enter title",
+    "addonBefore": "📝"
+  }
+}
+```
+
+```json
+{
+  "type": "Textarea",
+  "name": "body",
+  "display": "Description",
+  "col": 24,
+  "rules": ["nullable"],
+  "options": { "rows": 4, "showCount": true, "maxLength": 500 }
+}
+```
+
+#### `Number`
+
+```json
+{
+  "type": "Number",
+  "name": "sort_order",
+  "display": "Order",
+  "value": 0,
+  "rules": ["integer", "min:0"],
+  "options": {
+    "addonBefore": "#",
+    "separator": ",",
+    "allowLeadingZeros": false
+  }
+}
+```
+
+#### `Select` / `Radio` / `Checkbox`
+
+Options list is **`data`** (or `dataSet`) on the **field**, not inside `options`:
+
+```json
+{
+  "type": "Select",
+  "name": "status",
+  "display": "Status",
+  "value": "draft",
+  "rules": ["required"],
+  "data": [
+    { "value": "draft", "label": "Draft", "color": "#94a3b8" },
+    { "value": "published", "label": "Published", "color": "#22c55e" }
+  ],
+  "options": {
+    "placeholder": "Choose…",
+    "addonBefore": "▸"
+  }
+}
+```
+
+```json
+{
+  "type": "Radio",
+  "name": "visibility",
+  "display": "Visibility",
+  "value": "public",
+  "data": [
+    { "value": "public", "label": "Public" },
+    { "value": "private", "label": "Private" }
+  ]
+}
+```
+
+```json
+{
+  "type": "Checkbox",
+  "name": "accept_terms",
+  "display": "Accept terms",
+  "value": false,
+  "rules": ["required"]
+}
+```
+
+#### `Switch`
+
+```json
+{
+  "type": "Switch",
+  "name": "is_active",
+  "display": "Active",
+  "value": true,
+  "options": {}
+}
+```
+
+(`valuePropName` / `checked` is handled by the component.)
+
+#### `ColorPicker`
+
+```json
+{
+  "type": "ColorPicker",
+  "name": "brand_color",
+  "display": "Brand color",
+  "value": "#6366f1",
+  "rules": ["required"]
+}
+```
+
+#### `Slug`
+
+```json
+{
+  "type": "Slug",
+  "name": "slug",
+  "display": "URL slug",
+  "value": "my-post",
+  "rules": ["required", "alpha_num"],
+  "options": { "from": "title", "addonAfter": ".html" }
+}
+```
+
+#### `DatePicker` (Gregorian)
+
+```json
+{
+  "type": "DatePicker",
+  "name": "starts_at",
+  "display": "Start date",
+  "value": "2026-03-01T00:00:00.000000Z",
+  "options": {
+    "calendar": "gregorian",
+    "dateFormat": "YYYY-MM-DD",
+    "disabledPast": true
+  }
+}
+```
+
+#### `DatePicker` (Jalali — explicit)
+
+```json
+{
+  "type": "DatePicker",
+  "name": "published_at",
+  "display": "تاریخ انتشار",
+  "options": {
+    "calendar": "jalali",
+    "dateFormat": "YYYY/MM/DD",
+    "showTime": "HH:mm"
+  }
+}
+```
+
+With UI language `fa` and no `calendar` override, Jalali is the default — see table in §5 DatePicker.
+
+#### `FileUploader`
+
+```json
+{
+  "type": "FileUploader",
+  "name": "attachments",
+  "display": "Files",
+  "value": [],
+  "rules": ["nullable", "mimes:jpg,png,pdf"],
+  "options": {
+    "multiple": true,
+    "avatar": false,
+    "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 24 24\" fill=\"#6366f1\"><path d=\"M12 16V4m0 12l-4-4m4 4l4-4M4 20h16\"/></svg>"
+  }
+}
+```
+
+- `options.icon` or `options.dragIcon` — custom dragger icon (string SVG or text); default `InboxOutlined`.
+- `options.avatar: true` — round avatar upload mode.
+- Upload URL comes from field props (`uploadUrl`, `basePath`) when the backend sends them.
+
+#### `Editor` (TinyMCE)
+
+```json
+{
+  "type": "Editor",
+  "name": "content",
+  "display": "Content",
+  "value": "<p>Hello</p>",
+  "col": 24,
+  "rules": ["required"]
+}
+```
+
+Requires `MEHR_PANEL_TINYEMC` in Laravel `.env` for the editor API key.
+
+#### `Group` (fieldset)
+
+```json
+{
+  "type": "Group",
+  "display": "Contact",
+  "col": 24,
+  "options": { "plain": true },
+  "children": [
+    {
+      "type": "Text",
+      "name": "contact_email",
+      "display": "Email",
+      "col": 12,
+      "rules": ["email"]
+    },
+    {
+      "type": "Text",
+      "name": "contact_phone",
+      "display": "Phone",
+      "col": 12
+    }
+  ]
+}
+```
+
+#### `Hidden`
+
+```json
+{
+  "type": "Hidden",
+  "name": "tenant_id",
+  "value": 42,
+  "rules": ["required"]
+}
+```
+
+(Lazy-loaded type — `components/Hidden.jsx`.)
+
+#### `Blank` / `Button` / `Link` (non-input chrome)
+
+```json
+{
+  "type": "Blank",
+  "display": "<p class=\"hint\">Internal note for admins.</p>",
+  "col": 24
+}
+```
+
+```json
+{
+  "type": "Button",
+  "display": "Open site",
+  "path": "https://example.com",
+  "options": { "type": "link", "target": "_blank" }
+}
+```
+
+**`Link`** (in-form navigation button): `path` is passed to `navigate()`; `options.icon` can be an **Ant Design icon name** (e.g. `"PlusOutlined"`). SVG strings are **not** supported on `Link` — use `addonBefore` on text fields for SVG.
+
+```json
+{
+  "type": "Link",
+  "display": "Back to list",
+  "path": "/admin/posts",
+  "options": { "type": "default", "icon": "ArrowLeftOutlined" }
+}
+```
+
+#### `Additional` (repeatable rows)
+
+Repeatable sub-forms — backend sends template in `children` / relation config; see `components/Additional.jsx`. Typically used with indexed field names that `fixNumber` normalizes on submit.
+
+#### Table column snippet
+
+```json
+{
+  "fieldName": "status",
+  "title": "Status",
+  "dataIndex": "status",
+  "filterType": "Select",
+  "filters": [
+    { "value": "draft", "label": "Draft" },
+    { "value": "published", "label": "Published" }
+  ],
+  "field": {
+    "type": "Select",
+    "display": "Status",
+    "name": "status",
+    "data": [
+      { "value": "draft", "label": "Draft", "color": "#94a3b8" },
+      { "value": "published", "label": "Published", "color": "#22c55e" }
+    ]
+  }
+}
+```
+
+### Related docs
+
+- **`docs/FIELD_COL.md`** — `col` grid contract (Persian + English).
+- **README** (package root) — `MEHR_PANEL_*` env vars for Laravel apps.
+
 ---
 
 ## 6. Auth overrides
@@ -489,11 +1052,12 @@ When asked to customize the panel:
 4. **Compose** `useIndexPage` / `IndexShell` / existing bodies when possible.
 5. For flat dynamic pages, **always handle `type` including `"list"` and `"table"`**.
 6. New fields: **new type name** + `components/{Type}.jsx`; don’t try to replace built-in Text/Select.
-7. Table cells: use **`record`**, not `data`, for the row.
-8. **Restart Vite** after adding new override files.
-9. Panel folder name must match URL (`/admin/...` → `admin/`).
-10. Do not commit `node_modules` or secrets; only the new override files.
-11. Prefer English code/comments consistent with the repo; UI strings via `t` / locales when available.
+7. Backend schema: see **§5 Backend field schema** — `type`, `name`, `options`, `rules`, Jalali via `DatePicker` + `options.calendar` / `jalali`.
+8. Table cells: use **`record`**, not `data`, for the row.
+9. **Restart Vite** after adding new override files.
+10. Panel folder name must match URL (`/admin/...` → `admin/`).
+11. Do not commit `node_modules` or secrets; only the new override files.
+12. Prefer English code/comments consistent with the repo; UI strings via `t` / locales when available.
 
 ---
 
@@ -526,7 +1090,7 @@ assets/custom.css.sample
 
 ### A) Cards as the default index view
 
-Set `VITE_APP_INDEX_VIEW=list` in `.env` (restart Vite). Index URL shows cards; `/table` stays available for the grid.
+Set `MEHR_PANEL_INDEX_VIEW=list` in `.env` (restart Vite). Index URL shows cards; `/table` stays available for the grid.
 
 Or for a one-off UI: `dynamic-slots/IndexBody.jsx` → render `IndexCardsBody` (only affects table body / IndexBody slot).
 

@@ -8,7 +8,7 @@
  *   /admin/client/table → dynamic-pages/admin/client/table.jsx
  *   /admin/client/list  → dynamic-pages/admin/client/list.jsx
  *
- * Without this file, /admin/client follows VITE_APP_INDEX_VIEW (table|list).
+ * Without this file, /admin/client follows MEHR_PANEL_INDEX_VIEW (table|list).
  */
 
 import React from "react";

@@ -10,6 +10,7 @@ const __dirname = dirname(__filename);
 const dynamicPages = loadDynamicPages(resolve(__dirname, "src/dynamic-pages"));
 
 export default defineConfig({
+  envPrefix: "MEHR_PANEL_",
   plugins: [react()],
   define: dynamicPagesDefine(dynamicPages),
 });

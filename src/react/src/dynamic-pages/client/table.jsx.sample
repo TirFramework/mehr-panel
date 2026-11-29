@@ -4,7 +4,7 @@
  * Copy to: dynamic-pages/client/table.jsx
  * Route:   /:panel/client/table
  *
- * Also used when VITE_APP_INDEX_VIEW=table (or unset) on /:panel/client
+ * Also used when MEHR_PANEL_INDEX_VIEW=table (or unset) on /:panel/client
  * if there is no client/index.jsx override.
  */
 

@@ -128,6 +128,7 @@ export default {
   BACK_TO_LOGIN: "Zurück zur Anmeldung",
   CHANGE_EMAIL: "E-Mail ändern",
   LOGIN_ALT_IMAGE: "Anmeldung",
+  LANGUAGE: "Sprache",
   LOADING: "Wird geladen",
   LOGOUT: "Abmelden",
   SIDEBAR_LOADING: "Wird geladen…",

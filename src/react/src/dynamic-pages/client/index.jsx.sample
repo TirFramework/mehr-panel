@@ -3,7 +3,7 @@
  *
  * Copy to: dynamic-pages/client/index.jsx
  *
- * Built-in Index picks table or list from VITE_APP_INDEX_VIEW.
+ * Built-in Index picks table or list from MEHR_PANEL_INDEX_VIEW.
  * Use this file only when the index URL needs a fully custom screen.
  *
  * Dedicated views (always available):

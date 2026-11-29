@@ -122,6 +122,7 @@ export default {
   BACK_TO_LOGIN: "بازگشت به ورود",
   CHANGE_EMAIL: "تغییر ایمیل",
   LOGIN_ALT_IMAGE: "ورود",
+  LANGUAGE: "زبان",
   LOADING: "در حال بارگذاری",
   LOGOUT: "خروج",
   SIDEBAR_LOADING: "در حال بارگذاری…",

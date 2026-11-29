@@ -1,4 +1,4 @@
-// Mehr Panel — Web Push service worker (no Firebase).
+// Mehr Panel — Web Push service worker.
 // Served at site root: /mehr-panel-sw-push.js
 // Do not intercept page fetches — keep this SW push-only.
 

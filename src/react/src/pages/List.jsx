@@ -12,7 +12,7 @@ import NotFoundPage from "./NotFoundPage";
 /**
  * List view — cards instead of table.
  * Route: /:panel/:pageModule/list
- * Also used when VITE_APP_INDEX_VIEW=list on the index URL.
+ * Also used when MEHR_PANEL_INDEX_VIEW=list on the index URL.
  *
  * Override: dynamic-pages/{module}/list.jsx
  */

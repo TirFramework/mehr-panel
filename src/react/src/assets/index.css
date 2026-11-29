@@ -135,6 +135,41 @@ body.dark-mode .ant-layout-content {
   border-color: rgba(255, 255, 255, 0.35) !important;
 }
 
+.language-switcher {
+  min-width: 7rem;
+}
+
+.language-switcher--header .ant-select-selector {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #fff !important;
+}
+
+.language-switcher--header .ant-select-selection-item,
+.language-switcher--header .ant-select-arrow {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+.language-switcher--header.ant-select-open .ant-select-selector,
+.language-switcher--header:hover .ant-select-selector {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+.auth-shell__lang {
+  position: fixed;
+  top: 16px;
+  inset-inline-end: 16px;
+  z-index: 20;
+}
+
+.not-found-page__lang {
+  position: fixed;
+  top: 16px;
+  inset-inline-end: 16px;
+  z-index: 20;
+}
+
 .logo {
   margin: 0 !important;
 }
@@ -1508,7 +1543,7 @@ body.dark-mode .not-found-page__glow--2 {
   border: 2px solid var(--mp-border);
 }
 
-.firebase-notification-confirm {
+.panel-push-notification-confirm {
   position: fixed;
   inset-inline-end: 15px;
   width: 300px;
@@ -1516,13 +1551,13 @@ body.dark-mode .not-found-page__glow--2 {
   z-index: 100;
 }
 
-.firebase-notification-confirm .ant-alert {
+.panel-push-notification-confirm .ant-alert {
   border-radius: var(--mp-radius-lg) !important;
   box-shadow: var(--mp-shadow-lg) !important;
   border: 1px solid var(--mp-border) !important;
 }
 
-.firebase-notification-confirm__title {
+.panel-push-notification-confirm__title {
   font-size: 16px;
   font-weight: 600;
   margin-bottom: 16px;

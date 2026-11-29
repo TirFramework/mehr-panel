@@ -12,6 +12,7 @@ import { useLanguage } from "../context/LanguageContext";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import Config from "../constants/config";
 import { getApiToken } from "../lib/authToken";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 
 const { Title, Paragraph } = Typography;
 
@@ -57,6 +58,9 @@ const NotFoundPage = ({ status = 404 }) => {
 
   return (
     <div className={pageClass}>
+      <div className="not-found-page__lang">
+        <LanguageSwitcher />
+      </div>
       <div className="not-found-page__glow not-found-page__glow--1" aria-hidden />
       <div className="not-found-page__glow not-found-page__glow--2" aria-hidden />
 

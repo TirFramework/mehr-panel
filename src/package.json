@@ -1,6 +1,6 @@
 {
   "name": "mehr-panel",
-  "version": "12.8.84",
+  "version": "12.8.86",
   "private": true,
   "type": "module",
   "dependencies": {
@@ -10,7 +10,6 @@
     "antd": "^5.28.0",
     "axios": "^1.13.1",
     "dayjs": "^1.11.21",
-    "firebase": "^12.5.0",
     "immutability-helper": "^3.1.1",
     "jalaliday": "^3.1.1",
     "js-cookie": "^3.0.1",
