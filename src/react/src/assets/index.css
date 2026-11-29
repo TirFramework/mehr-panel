@@ -24,6 +24,15 @@
   --mp-table-row-hover: #eef0fe;
   --mp-filter-item-hover: rgba(15, 23, 42, 0.04);
   --mp-filter-item-selected: rgba(99, 102, 241, 0.12);
+  --mp-chart-text: #334155;
+  --mp-chart-axis: #94a3b8;
+  --mp-chart-grid: rgba(148, 163, 184, 0.24);
+  --mp-chart-tooltip-bg: #ffffff;
+  --mp-chart-tooltip-border: #dbe3ee;
+  --mp-chart-tooltip-text: #0f172a;
+  --mp-chart-sector-stroke: rgba(255, 255, 255, 0.88);
+  --mp-chart-hover-fill: rgba(99, 102, 241, 0.14);
+  --mp-chart-hover-stroke: rgba(129, 140, 248, 0.38);
   --mp-table-header-font-size: 13px;
   --mp-table-header-font-weight: 600;
   --mp-table-header-letter-spacing: 0.03em;
@@ -49,6 +58,15 @@ body.dark-mode {
   --mp-table-row-hover: #243049;
   --mp-filter-item-hover: rgba(255, 255, 255, 0.06);
   --mp-filter-item-selected: rgba(129, 140, 248, 0.22);
+  --mp-chart-text: #e2e8f0;
+  --mp-chart-axis: #64748b;
+  --mp-chart-grid: rgba(148, 163, 184, 0.22);
+  --mp-chart-tooltip-bg: #1e293b;
+  --mp-chart-tooltip-border: #334155;
+  --mp-chart-tooltip-text: #e2e8f0;
+  --mp-chart-sector-stroke: rgba(255, 255, 255, 0.78);
+  --mp-chart-hover-fill: rgba(129, 140, 248, 0.16);
+  --mp-chart-hover-stroke: rgba(129, 140, 248, 0.44);
 }
 
 [dir="rtl"] {
@@ -59,6 +77,51 @@ body.dark-mode {
 [dir="rtl"] .recharts-responsive-container,
 .recharts-responsive-container {
   direction: ltr;
+}
+
+/* Base Recharts styling uses theme variables so charts can follow light/dark mode. */
+.recharts-cartesian-axis-tick-value,
+.recharts-legend-item-text,
+.recharts-label,
+.recharts-text {
+  fill: var(--mp-chart-text);
+}
+
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line {
+  stroke: var(--mp-chart-axis);
+}
+
+.recharts-cartesian-grid line {
+  stroke: var(--mp-chart-grid);
+}
+
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  background-color: var(--mp-chart-tooltip-bg) !important;
+  border: 1px solid var(--mp-chart-tooltip-border) !important;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+
+.recharts-tooltip-wrapper .recharts-tooltip-label,
+.recharts-tooltip-wrapper .recharts-tooltip-item {
+  color: var(--mp-chart-tooltip-text) !important;
+}
+
+.recharts-pie .recharts-sector,
+.recharts-radial-bar-sector,
+.recharts-radar .recharts-polygon {
+  stroke: var(--mp-chart-sector-stroke);
+}
+
+.recharts-tooltip-cursor {
+  fill: var(--mp-chart-hover-fill);
+  stroke: var(--mp-chart-hover-stroke);
+}
+
+.recharts-active-dot,
+.recharts-active-shape {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mp-chart-hover-stroke) 55%, transparent));
 }
 
 /* ─── Base ─── */
