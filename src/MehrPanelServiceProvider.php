@@ -46,7 +46,6 @@ class MehrPanelServiceProvider extends ServiceProvider
             ]);
 
             Event::listen(CommandFinished::class, [VendorPublishReactHook::class, 'handle']);
-            Event::listen(CommandFinished::class, [VendorPublishEnvHook::class, 'handle']);
         }
 
         $this->loadRoutesFrom(__DIR__ . '/Routes/web.php');
