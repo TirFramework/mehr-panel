@@ -13,7 +13,7 @@ A Laravel package for managing an admin panel.
    or for update
 
    ```bash
-   composer require tir/mehr-panel:12.8.88
+   composer require tir/mehr-panel:12.8.89
    ```
 
 2. Publish assets (initial setup):
