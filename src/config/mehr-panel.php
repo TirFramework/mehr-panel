@@ -10,7 +10,9 @@ return [
      * Keys are camelCase for the frontend. Source: `MEHR_PANEL_*` in the Laravel `.env`.
      */
     'frontend' => [
-        'locales' => env('MEHR_PANEL_LOCALES', 'en,de,fa'),
+        'locales' => filled(env('MEHR_PANEL_LOCALES'))
+            ? env('MEHR_PANEL_LOCALES')
+            : 'en,de,fa',
         'defaultLang' => env('MEHR_PANEL_DEFAULT_LANG', 'en'),
         'apiBaseUrl' => env('MEHR_PANEL_API_BASE_URL', '/api/v1'),
         'storage' => env('MEHR_PANEL_API_STORAGE', '/storage'),

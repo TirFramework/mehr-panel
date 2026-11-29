@@ -17,9 +17,27 @@ export const LOCALE_DISPLAY_NAMES = {
 
 const BUILTIN_LOCALE_CODES = Object.keys(LOCALE_META);
 
+const DEFAULT_LOCALES_CSV = "en,de,fa";
+
+/** Coerce runtime / env locales (string, array, empty) to a comma-separated list. */
+export function normalizeLocalesRaw(value) {
+  if (value == null) {
+    return DEFAULT_LOCALES_CSV;
+  }
+  if (Array.isArray(value)) {
+    const joined = value
+      .map((code) => String(code).trim().toLowerCase())
+      .filter(Boolean)
+      .join(",");
+    return joined || DEFAULT_LOCALES_CSV;
+  }
+  const text = String(value).trim();
+  return text || DEFAULT_LOCALES_CSV;
+}
+
 /** Parse `MEHR_PANEL_LOCALES` (comma-separated), keeping only built-in codes. */
 export function parseAvailableLocales(envValue) {
-  const raw = (envValue ?? "en,de,fa").trim();
+  const raw = normalizeLocalesRaw(envValue);
   const requested = raw
     .split(",")
     .map((code) => code.trim().toLowerCase())

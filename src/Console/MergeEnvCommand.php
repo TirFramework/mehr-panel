@@ -9,7 +9,7 @@ class MergeEnvCommand extends Command
     protected $signature = 'mehr-panel:merge-env
         {--dry-run : List keys that would be added without writing files}';
 
-    protected $description = 'Add missing MEHR_PANEL_* keys from react/.env.example into .env.example only (never overwrites existing keys).';
+    protected $description = 'Add missing MEHR_PANEL_* keys from react/.env.example into .env and .env.example (never overwrites existing keys).';
 
     public function handle(): int
     {
@@ -22,30 +22,65 @@ class MergeEnvCommand extends Command
         }
 
         $dryRun = (bool) $this->option('dry-run');
-        $targetPath = base_path('.env.example');
+        $entries = $this->parseTemplateEntries((string) file_get_contents($templatePath));
 
-        if (! is_file($targetPath)) {
-            $this->error('.env.example not found at application root.');
+        if ($entries === []) {
+            $this->info('No MEHR_PANEL_* keys found in package react/.env.example.');
 
+            return static::SUCCESS;
+        }
+
+        $targets = [
+            '.env.example' => base_path('.env.example'),
+            '.env' => base_path('.env'),
+        ];
+
+        $failure = false;
+        $totalAdded = 0;
+
+        foreach ($targets as $label => $targetPath) {
+            if (! is_file($targetPath)) {
+                if ($label === '.env.example') {
+                    $this->error('.env.example not found at application root.');
+
+                    return static::FAILURE;
+                }
+
+                $this->warn('.env not found at application root — skipped (keys were still merged into .env.example if applicable).');
+
+                continue;
+            }
+
+            $added = $this->mergeIntoFile($targetPath, $entries, $dryRun);
+
+            if ($added === null) {
+                $failure = true;
+
+                continue;
+            }
+
+            if ($added === []) {
+                $this->info("{$label}: no new MEHR_PANEL_* keys to add.");
+
+                continue;
+            }
+
+            $this->info($label . ':');
+            foreach ($added as $key) {
+                $this->line('  + ' . $key);
+            }
+
+            $totalAdded += count($added);
+        }
+
+        if ($failure) {
             return static::FAILURE;
         }
-
-        $added = $this->mergeIntoFile($targetPath, $templatePath, $dryRun);
-
-        if ($added === null) {
-            return static::FAILURE;
-        }
-
-        foreach ($added as $key) {
-            $this->line('  + ' . $key);
-        }
-
-        $totalAdded = count($added);
 
         if ($totalAdded === 0) {
             $this->info('No new MEHR_PANEL_* keys to add (existing values were left unchanged).');
         } elseif ($dryRun) {
-            $this->info("Dry run: {$totalAdded} key(s) would be added.");
+            $this->info("Dry run: {$totalAdded} key insertion(s) across env file(s).");
         } else {
             $this->info("Added {$totalAdded} MEHR_PANEL_* key(s) (existing keys were not modified).");
         }
@@ -54,16 +89,11 @@ class MergeEnvCommand extends Command
     }
 
     /**
+     * @param  array<string, string>  $entries
      * @return list<string>|null  Added key names, or null on write failure
      */
-    private function mergeIntoFile(string $targetPath, string $templatePath, bool $dryRun): ?array
+    private function mergeIntoFile(string $targetPath, array $entries, bool $dryRun): ?array
     {
-        $entries = $this->parseTemplateEntries((string) file_get_contents($templatePath));
-
-        if ($entries === []) {
-            return [];
-        }
-
         $targetContent = (string) file_get_contents($targetPath);
         $existingKeys = $this->parseExistingKeys($targetContent);
 
@@ -122,6 +152,10 @@ class MergeEnvCommand extends Command
             }
 
             if (! preg_match('/^([A-Za-z_][A-Za-z0-9_]*)\s*=/', $line, $matches)) {
+                continue;
+            }
+
+            if (! str_starts_with($matches[1], 'MEHR_PANEL_')) {
                 continue;
             }
 

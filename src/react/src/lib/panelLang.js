@@ -5,7 +5,8 @@ export const PANEL_LANG_STORAGE_KEY = "panelLang";
 export function readStoredPanelLang() {
   try {
     const stored = window.localStorage.getItem(PANEL_LANG_STORAGE_KEY);
-    if (stored && Config.locales.includes(stored)) {
+    const locales = Array.isArray(Config.locales) ? Config.locales : [];
+    if (stored && locales.includes(stored)) {
       return stored;
     }
   } catch {

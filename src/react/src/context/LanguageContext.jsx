@@ -15,20 +15,24 @@ import {
   readStoredPanelLang,
   writeStoredPanelLang,
 } from "../lib/panelLang";
-import { allTranslations } from "./translations";
-
-const defaultLang = readStoredPanelLang() ?? Config.defaultLang;
-const defaultLocaleMeta = getLocaleMeta(defaultLang);
-
-document.documentElement.dir = defaultLocaleMeta.dir;
-document.documentElement.lang = defaultLang;
-dayjs.locale(defaultLocaleMeta.dayjsLocale || "en");
+import { allTranslations, getT } from "./translations";
 
 const LanguageContext = createContext();
 
+function resolveInitialLang() {
+  const locales = Array.isArray(Config.locales) ? Config.locales : ["en"];
+  const stored = readStoredPanelLang();
+  const candidate = (stored ?? Config.defaultLang ?? "en").trim().toLowerCase();
+  if (locales.includes(candidate) && allTranslations[candidate]) {
+    return candidate;
+  }
+  const fallback = locales.find((code) => allTranslations[code]) ?? "en";
+  return fallback;
+}
+
 export const LanguageProvider = ({ children }) => {
-  const [lang, setLang] = useState(defaultLang);
-  const [t, setT] = useState(allTranslations[defaultLang]);
+  const [lang, setLang] = useState(() => resolveInitialLang());
+  const [t, setT] = useState(() => getT(resolveInitialLang()));
 
   const setTranslations = (newTranslations) => {
     const updatedLangTranslations = {

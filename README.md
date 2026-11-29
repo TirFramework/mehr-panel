@@ -22,7 +22,7 @@ A Laravel package for managing an admin panel.
    php artisan mehr-panel:publish --force
    ```
 
-   Same as `vendor:publish --tag=mehr-panel --force`. After tagged assets are published, `mehr-panel:publish-react` runs automatically: React sources go to `resources/admin/`; missing `MEHR_PANEL_*` keys are merged into **`.env.example` only**; frontend deps from **`react/package.json`** are merged into the application root **`package.json`** (existing keys are not overwritten unless you run merge with `--override`). **`.env` files under `react/` are not copied** to `resources/admin` — copy values from `.env.example` into your `.env` when needed.
+   Same as `vendor:publish --tag=mehr-panel --force`. After tagged assets are published, `mehr-panel:publish-react` runs automatically: React sources go to `resources/admin/`; missing `MEHR_PANEL_*` keys are merged into **`.env` and `.env.example`** (existing keys are not overwritten); frontend deps from **`react/package.json`** are merged into the application root **`package.json`** (existing keys are not overwritten unless you run merge with `--override`). **`.env` files under `react/` are not copied** to `resources/admin`.
 
    To refresh React assets and re-run env + `package.json` merge alone:
 

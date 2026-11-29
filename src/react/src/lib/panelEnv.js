@@ -20,8 +20,18 @@ export function getRuntimePanelConfig() {
 export function readPanelSetting(runtimeKey, envValue, defaultValue = "") {
   const runtime = getRuntimePanelConfig();
   const fromRuntime = runtime?.[runtimeKey];
-  if (fromRuntime != null && String(fromRuntime).trim() !== "") {
-    return String(fromRuntime).trim();
+  if (fromRuntime != null) {
+    if (Array.isArray(fromRuntime)) {
+      const joined = fromRuntime
+        .map((v) => String(v).trim())
+        .filter(Boolean)
+        .join(",");
+      if (joined !== "") {
+        return joined;
+      }
+    } else if (String(fromRuntime).trim() !== "") {
+      return String(fromRuntime).trim();
+    }
   }
   if (envValue != null && String(envValue).trim() !== "") {
     return String(envValue).trim();

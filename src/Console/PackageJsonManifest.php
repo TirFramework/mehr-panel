@@ -68,4 +68,41 @@ class PackageJsonManifest
     {
         return json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . PHP_EOL;
     }
+
+    public static function panelVersion(): ?string
+    {
+        $manifest = self::buildFromReact();
+
+        if ($manifest === null) {
+            return null;
+        }
+
+        $version = $manifest['version'] ?? null;
+
+        return is_string($version) && $version !== '' ? $version : null;
+    }
+
+    public static function syncAdminConfigPanelVersion(string $version): bool
+    {
+        $configPath = base_path('resources/admin/src/constants/config.js');
+
+        if (! is_file($configPath)) {
+            return false;
+        }
+
+        $content = (string) file_get_contents($configPath);
+        $pattern = '/(\bpanelVersion:\s*)["\'][^"\']*["\']/';
+        $replacement = '$1"' . addcslashes($version, '"\\') . '"';
+        $updated = preg_replace($pattern, $replacement, $content, 1, $count);
+
+        if ($updated === null || $count === 0) {
+            return false;
+        }
+
+        if ($updated === $content) {
+            return true;
+        }
+
+        return file_put_contents($configPath, $updated, LOCK_EX) !== false;
+    }
 }

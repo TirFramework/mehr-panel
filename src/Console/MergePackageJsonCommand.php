@@ -42,6 +42,12 @@ class MergePackageJsonCommand extends Command
 
             $this->info('Created package.json at: ' . $applicationPath);
 
+            $panelVersion = $packageJson['version'] ?? null;
+            if (is_string($panelVersion) && $panelVersion !== ''
+                && PackageJsonManifest::syncAdminConfigPanelVersion($panelVersion)) {
+                $this->line('  synced panelVersion in resources/admin/src/constants/config.js');
+            }
+
             return static::SUCCESS;
         }
 
@@ -100,10 +106,27 @@ class MergePackageJsonCommand extends Command
             $applicationJson[$section] = $currentValues;
         }
 
+        $panelVersion = $packageJson['version'] ?? null;
+
+        if (is_string($panelVersion) && $panelVersion !== '') {
+            $previous = $applicationJson['version'] ?? null;
+            $applicationJson['version'] = $panelVersion;
+
+            if ($previous !== $panelVersion) {
+                $this->line("  panel version => {$panelVersion}");
+            }
+        }
+
         file_put_contents(
             $applicationPath,
             json_encode($applicationJson, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . PHP_EOL
         );
+
+        if (is_string($panelVersion) && $panelVersion !== '') {
+            if (PackageJsonManifest::syncAdminConfigPanelVersion($panelVersion)) {
+                $this->line('  synced panelVersion in resources/admin/src/constants/config.js');
+            }
+        }
 
         $this->info('package.json files merged successfully.');
 
