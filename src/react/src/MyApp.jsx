@@ -1,21 +1,20 @@
 import React, { useEffect } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { App, ConfigProvider, theme, Button, notification } from "antd";
+import { App, ConfigProvider, theme, notification } from "antd";
 
 import Custom from "./pages/Custom";
 import DynamicPublicPage from "./pages/DynamicPublicPage";
 import DefaultLogin from "./layouts/Login";
 import NotFoundPage from "./pages/NotFoundPage";
 import DefaultForgotPassword from "./pages/ForgotPassword";
-
-import { BulbOutlined, BulbFilled } from "@ant-design/icons";
+import Settings from "./pages/Settings";
 
 import PrivateRoute from "./PrivateRoute";
 import PublicRoute from "./PublicRoute";
 
-import useLocalStorage from "./hooks/useLocalStorage";
 import { EditingProvider } from "./context/EditingContext";
 import { useLanguage } from "./context/LanguageContext";
+import { useTheme } from "./context/ThemeContext";
 import { setNotificationApi } from "./lib/notificationService";
 import sharedTheme from "./theme/default";
 import mergeTheme from "./theme/mergeTheme";
@@ -41,56 +40,36 @@ const NotificationInitializer = () => {
 
 function MyApp() {
   const { dir, antdLocale } = useLanguage();
-  const [isDarkMode, setIsDarkMode] = useLocalStorage("mode", { mode: false });
-  // RTL (e.g. fa): left side — away from the sidebar
+  const { isDarkMode, antdToken } = useTheme();
   const notificationPlacement = dir === "rtl" ? "topLeft" : "topRight";
-
-  useEffect(() => {
-    document.body.classList.toggle("dark-mode", !!isDarkMode.mode);
-  }, [isDarkMode.mode]);
 
   useEffect(() => {
     notification.config({ placement: notificationPlacement });
   }, [notificationPlacement]);
+
+  const runtimeTheme = mergeTheme(baseTheme, {
+    token: {
+      colorPrimary: antdToken.colorPrimary,
+      colorInfo: antdToken.colorInfo,
+      colorBgContainer: antdToken.colorBgContainer,
+      colorBgLayout: antdToken.colorBgLayout,
+    },
+    components: antdToken.components || {},
+  });
 
   return (
     <ConfigProvider
       direction={dir}
       locale={antdLocale}
       theme={{
-        ...baseTheme,
-        algorithm: isDarkMode.mode ? darkAlgorithm : defaultAlgorithm,
-        token: {
-          ...baseTheme.token,
-          ...(isDarkMode.mode
-            ? { colorBgContainer: "#1e293b", colorBgLayout: "#0f172a" }
-            : { colorBgContainer: "#ffffff", colorBgLayout: "#f1f5f9" }),
-        },
-        components: {
-          ...baseTheme.components,
-          Layout: {
-            ...baseTheme.components?.Layout,
-            siderBg: isDarkMode.mode ? "#12102e" : "#1e1b4b",
-            bodyBg: isDarkMode.mode ? "#0f172a" : "#f1f5f9",
-          },
-        },
+        ...runtimeTheme,
+        algorithm: isDarkMode ? darkAlgorithm : defaultAlgorithm,
       }}
     >
       <App notification={{ placement: notificationPlacement }}>
         <NotificationInitializer />
         <EditingProvider>
         <BrowserRouter>
-          <Button
-            type="link"
-            size="large"
-            className="toggle-theme"
-            onClick={() => {
-              setIsDarkMode({
-                mode: !isDarkMode.mode,
-              });
-            }}
-            icon={isDarkMode.mode ? <BulbOutlined /> : <BulbFilled />}
-          />
           <Routes>
             <Route element={<PublicRoute />}>
               <Route
@@ -114,6 +93,10 @@ function MyApp() {
             </Route>
 
             <Route element={<PrivateRoute />}>
+              <Route
+                path="/:panelName/settings"
+                element={<Settings />}
+              />
               <Route
                 path="/:panelName/:pageModule/detail"
                 element={<Custom type="detail" />}

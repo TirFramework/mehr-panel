@@ -173,7 +173,7 @@ body.dark-mode .ant-layout-content {
 /* ─── Header ─── */
 .top-header {
   padding-block: 0;
-  padding-inline: 24px 82px;
+  padding-inline: 24px;
   z-index: 10;
   position: relative;
   background: linear-gradient(
@@ -570,6 +570,53 @@ body.dark-mode .ant-layout-content {
   justify-content: space-between;
   width: 100%;
   gap: 12px;
+}
+
+.page-index__title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+  min-width: 0;
+}
+
+.page-index__title-row .page-index__title {
+  margin-bottom: 0 !important;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.page-index__title-row .index-views-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.index-views-tabs .ant-tabs-nav {
+  margin-bottom: 0;
+}
+
+.index-views-tabs .ant-tabs-nav::before {
+  border-bottom: none;
+}
+
+.index-views-tabs .ant-tabs-nav-add {
+  display: none !important;
+}
+
+.index-views-tabs__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.index-views-tabs__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
 
 .page-index__total {
@@ -1360,30 +1407,6 @@ body.dark-mode .not-found-page__glow--2 {
   }
 }
 
-/* ─── Theme toggle ─── */
-.toggle-theme {
-  position: fixed;
-  inset-inline-end: 16px;
-  top: 12px;
-  z-index: 100;
-  width: 40px !important;
-  height: 40px !important;
-  border-radius: 50% !important;
-  background: rgba(255, 255, 255, 0.15) !important;
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  color: #fff !important;
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  transition: var(--mp-transition);
-}
-
-.toggle-theme:hover {
-  background: rgba(255, 255, 255, 0.28) !important;
-  transform: scale(1.05);
-}
-
 /* ─── Loading ─── */
 .isFetching {
   position: fixed;
@@ -1780,4 +1803,1126 @@ body.dark-mode .filter-checkbox-list__mark {
   .ant-layout-content {
     padding: 16px;
   }
+}
+
+/* ─── Panel settings / theme picker ─── */
+.panel-settings {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 8px 4px 32px;
+}
+
+.panel-settings__intro {
+  margin-bottom: 20px;
+}
+
+.panel-settings__title {
+  margin-bottom: 4px !important;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mp-text) !important;
+}
+
+.panel-settings__desc {
+  margin-bottom: 0 !important;
+  max-width: 42rem;
+}
+
+.panel-settings__prefs {
+  margin-bottom: 12px;
+}
+
+.panel-settings__mode-card {
+  height: 100%;
+  margin-bottom: 16px;
+  border-radius: var(--mp-radius-lg) !important;
+  border: 1px solid var(--mp-border) !important;
+  background: var(--mp-surface) !important;
+  box-shadow: var(--mp-shadow-sm);
+}
+
+.language-switcher--settings {
+  min-width: 8.5rem;
+}
+
+.panel-settings__mode-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--mp-primary) 14%, transparent);
+  color: var(--mp-primary);
+  font-size: 18px;
+}
+
+.panel-settings__section-title {
+  margin-bottom: 14px !important;
+  color: var(--mp-text) !important;
+}
+
+.theme-card {
+  width: 100%;
+  display: block;
+  padding: 0;
+  border: 1px solid var(--mp-border);
+  border-radius: var(--mp-radius-lg);
+  background: var(--mp-surface);
+  box-shadow: var(--mp-shadow-sm);
+  cursor: pointer;
+  overflow: hidden;
+  text-align: start;
+  transition:
+    border-color var(--mp-transition),
+    box-shadow var(--mp-transition),
+    transform var(--mp-transition);
+}
+
+.theme-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--mp-shadow-md);
+  border-color: color-mix(in srgb, var(--mp-primary) 35%, var(--mp-border));
+}
+
+.theme-card--active {
+  border-color: var(--mp-primary);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--mp-primary) 25%, transparent),
+    var(--mp-shadow-md);
+}
+
+.theme-card__preview {
+  position: relative;
+  height: 88px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.theme-card__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.theme-card__swatches {
+  display: flex;
+  gap: 6px;
+}
+
+.theme-card__swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+}
+
+.theme-card__check {
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: var(--mp-primary);
+  font-size: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.theme-card__meta {
+  padding: 12px 14px;
+  border-top: 1px solid var(--mp-border-subtle);
+}
+
+.panel-settings__section-title--spaced {
+  margin-top: 36px !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-settings__section-desc {
+  margin-top: -6px !important;
+  margin-bottom: 16px !important;
+}
+
+.input-style-card__preview {
+  position: relative;
+  min-height: 92px;
+  padding: 20px 14px 14px;
+  background: var(--mp-bg);
+  display: flex;
+  align-items: center;
+}
+
+.input-style-card__desc {
+  font-size: 12px !important;
+  line-height: 1.4;
+}
+
+/* Mini previews inside settings cards */
+.input-style-preview {
+  width: 100%;
+}
+
+.input-style-preview__field {
+  position: relative;
+}
+
+.input-style-preview__label {
+  display: block;
+  font-size: 12px;
+  color: var(--mp-text-muted);
+  margin-bottom: 4px;
+}
+
+.input-style-preview__box {
+  display: block;
+  width: 100%;
+  height: 38px;
+  line-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--mp-border);
+  border-radius: 8px;
+  background: var(--mp-surface);
+  color: var(--mp-text);
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.input-style-preview--outlined .input-style-preview__field {
+  padding-top: 6px;
+}
+
+.input-style-preview--outlined .input-style-preview__label {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 10px;
+  z-index: 1;
+  margin: 0;
+  padding: 0 6px;
+  background: var(--mp-bg);
+  font-size: 11px;
+  line-height: 1;
+  transform: translateY(-10%);
+}
+
+.input-style-preview--outlined .input-style-preview__box {
+  border-width: 1.5px;
+  border-radius: 8px;
+}
+
+.input-style-preview--filled .input-style-preview__label {
+  position: absolute;
+  top: 6px;
+  inset-inline-start: 12px;
+  z-index: 1;
+  margin: 0;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.input-style-preview--filled .input-style-preview__box {
+  border: none;
+  border-bottom: 2px solid var(--mp-primary);
+  border-radius: 8px 8px 0 0;
+  background: color-mix(in srgb, var(--mp-primary) 8%, var(--mp-surface));
+  padding-top: 14px;
+  height: 44px;
+  line-height: 28px;
+}
+
+.input-style-preview--underlined .input-style-preview__box {
+  border: none;
+  border-bottom: 2px solid var(--mp-border);
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 2px;
+}
+
+.input-style-preview--material .input-style-preview__label {
+  font-size: 11px;
+  color: var(--mp-primary);
+  margin-bottom: 2px;
+}
+
+.input-style-preview--material .input-style-preview__box {
+  position: relative;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 0;
+  height: 32px;
+  line-height: 32px;
+  box-shadow: inset 0 -1px 0 var(--mp-border);
+}
+
+.input-style-preview--material .input-style-preview__box::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--mp-primary);
+  border-radius: 1px;
+}
+
+.input-style-preview--soft .input-style-preview__box {
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mp-primary) 8%, var(--mp-bg));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-primary) 12%, transparent);
+}
+
+/* ─── Global input style variants (CSS only) ─── */
+body[data-input-style] {
+  --mp-input-radius: 8px;
+  --mp-input-border-width: 1px;
+}
+
+/* Shared control targets */
+body[data-input-style]:not([data-input-style="default"]) .ant-input,
+body[data-input-style]:not([data-input-style="default"]) .ant-input-affix-wrapper,
+body[data-input-style]:not([data-input-style="default"]) .ant-input-number,
+body[data-input-style]:not([data-input-style="default"]) .ant-input-number-affix-wrapper,
+body[data-input-style]:not([data-input-style="default"]) .ant-picker,
+body[data-input-style]:not([data-input-style="default"]) .ant-select:not(.ant-select-borderless):not(.language-switcher),
+body[data-input-style]:not([data-input-style="default"]) .ant-mentions,
+body[data-input-style]:not([data-input-style="default"]) .ant-input-textarea textarea {
+  transition:
+    border-color var(--mp-transition),
+    box-shadow var(--mp-transition),
+    background-color var(--mp-transition),
+    border-radius var(--mp-transition) !important;
+}
+
+/* ── Outlined (Material-like floating label) ── */
+body[data-input-style="outlined"] .ant-form-item:not(.field-item--hide-label):not(.field-item--inline-label):not(.ant-form-item-hidden) {
+  padding-top: 8px;
+  margin-bottom: 20px;
+}
+
+body[data-input-style="outlined"] .ant-form-item:not(.field-item--hide-label):not(.field-item--inline-label) > .ant-row {
+  position: relative;
+}
+
+body[data-input-style="outlined"] .ant-form-item:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  inset-inline-start: 12px;
+  width: auto !important;
+  max-width: calc(100% - 24px);
+  padding: 0 !important;
+  margin: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  line-height: 1 !important;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+body[data-input-style="outlined"] .ant-form-item:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label {
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 6px;
+  background: var(--mp-surface);
+  color: var(--mp-text-muted);
+  font-size: 12px;
+  line-height: 1.2;
+  border-radius: 4px;
+}
+
+body[data-input-style="outlined"] .ant-form-item:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label::after {
+  display: none !important;
+}
+
+body[data-input-style="outlined"] .ant-form-item-has-error:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label {
+  color: var(--ant-color-error, #ef4444);
+}
+
+body[data-input-style="outlined"] .ant-form-item-has-success:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label {
+  color: var(--ant-color-success, #10b981);
+}
+
+body[data-input-style="outlined"] .ant-form-item-has-warning:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label {
+  color: var(--ant-color-warning, #f59e0b);
+}
+
+body[data-input-style="outlined"] .ant-form-item:focus-within:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label {
+  color: var(--mp-primary);
+}
+
+body[data-input-style="outlined"] .ant-input,
+body[data-input-style="outlined"] .ant-input-affix-wrapper,
+body[data-input-style="outlined"] .ant-input-number,
+body[data-input-style="outlined"] .ant-input-number-affix-wrapper,
+body[data-input-style="outlined"] .ant-picker,
+body[data-input-style="outlined"] .ant-select:not(.ant-select-borderless):not(.language-switcher),
+body[data-input-style="outlined"] .ant-mentions {
+  border-radius: 8px !important;
+  border-width: 1.5px !important;
+  background: var(--mp-surface) !important;
+}
+
+body[data-input-style="outlined"] .ant-input:hover,
+body[data-input-style="outlined"] .ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled):hover,
+body[data-input-style="outlined"] .ant-picker:hover,
+body[data-input-style="outlined"] .ant-select:not(.ant-select-disabled):not(.language-switcher):hover {
+  border-color: var(--mp-primary-light) !important;
+}
+
+body[data-input-style="outlined"] .ant-input:focus,
+body[data-input-style="outlined"] .ant-input-focused,
+body[data-input-style="outlined"] .ant-input-affix-wrapper-focused,
+body[data-input-style="outlined"] .ant-picker-focused,
+body[data-input-style="outlined"] .ant-select-focused:not(.language-switcher) {
+  border-color: var(--mp-primary) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mp-primary) 16%, transparent) !important;
+}
+
+body[data-input-style="outlined"] .ant-form-item-explain,
+body[data-input-style="outlined"] .ant-form-item-extra {
+  margin-top: 4px;
+  padding-inline-start: 2px;
+}
+
+/* ── Filled ── */
+body[data-input-style="filled"] .ant-form-item:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label {
+  font-size: 12px;
+  color: var(--mp-text-muted);
+}
+
+body[data-input-style="filled"] .ant-form-item:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label::after {
+  display: none !important;
+}
+
+body[data-input-style="filled"] .ant-input,
+body[data-input-style="filled"] .ant-input-affix-wrapper,
+body[data-input-style="filled"] .ant-input-number,
+body[data-input-style="filled"] .ant-input-number-affix-wrapper,
+body[data-input-style="filled"] .ant-picker,
+body[data-input-style="filled"] .ant-select:not(.ant-select-borderless):not(.language-switcher),
+body[data-input-style="filled"] .ant-mentions {
+  border: none !important;
+  border-bottom: 2px solid color-mix(in srgb, var(--mp-primary) 35%, var(--mp-border)) !important;
+  border-radius: 10px 10px 0 0 !important;
+  background: color-mix(in srgb, var(--mp-primary) 7%, var(--mp-surface)) !important;
+  box-shadow: none !important;
+}
+
+body[data-input-style="filled"] .ant-input:hover,
+body[data-input-style="filled"] .ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled):hover,
+body[data-input-style="filled"] .ant-picker:hover,
+body[data-input-style="filled"] .ant-select:not(.ant-select-disabled):not(.language-switcher):hover {
+  background: color-mix(in srgb, var(--mp-primary) 11%, var(--mp-surface)) !important;
+  border-bottom-color: var(--mp-primary) !important;
+}
+
+body[data-input-style="filled"] .ant-input:focus,
+body[data-input-style="filled"] .ant-input-focused,
+body[data-input-style="filled"] .ant-input-affix-wrapper-focused,
+body[data-input-style="filled"] .ant-picker-focused,
+body[data-input-style="filled"] .ant-select-focused:not(.language-switcher) {
+  background: color-mix(in srgb, var(--mp-primary) 12%, var(--mp-surface)) !important;
+  border-bottom-color: var(--mp-primary) !important;
+  box-shadow: none !important;
+}
+
+body[data-input-style="filled"] .ant-form-item-has-error .ant-input,
+body[data-input-style="filled"] .ant-form-item-has-error .ant-input-affix-wrapper,
+body[data-input-style="filled"] .ant-form-item-has-error .ant-select:not(.language-switcher),
+body[data-input-style="filled"] .ant-form-item-has-error .ant-picker {
+  border-bottom-color: var(--ant-color-error, #ef4444) !important;
+  background: color-mix(in srgb, #ef4444 8%, var(--mp-surface)) !important;
+}
+
+/* ── Underlined ── */
+body[data-input-style="underlined"] .ant-form-item:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label::after {
+  display: none !important;
+}
+
+body[data-input-style="underlined"] .ant-input,
+body[data-input-style="underlined"] .ant-input-affix-wrapper,
+body[data-input-style="underlined"] .ant-input-number,
+body[data-input-style="underlined"] .ant-input-number-affix-wrapper,
+body[data-input-style="underlined"] .ant-picker,
+body[data-input-style="underlined"] .ant-select:not(.ant-select-borderless):not(.language-switcher),
+body[data-input-style="underlined"] .ant-mentions {
+  border: none !important;
+  border-bottom: 2px solid var(--mp-border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-inline-start: 2px !important;
+}
+
+body[data-input-style="underlined"] .ant-input-affix-wrapper .ant-input {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body[data-input-style="underlined"] .ant-input:hover,
+body[data-input-style="underlined"] .ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled):hover,
+body[data-input-style="underlined"] .ant-picker:hover,
+body[data-input-style="underlined"] .ant-select:not(.ant-select-disabled):not(.language-switcher):hover {
+  border-bottom-color: var(--mp-primary-light) !important;
+}
+
+body[data-input-style="underlined"] .ant-input:focus,
+body[data-input-style="underlined"] .ant-input-focused,
+body[data-input-style="underlined"] .ant-input-affix-wrapper-focused,
+body[data-input-style="underlined"] .ant-picker-focused,
+body[data-input-style="underlined"] .ant-select-focused:not(.language-switcher) {
+  border-bottom-color: var(--mp-primary) !important;
+  box-shadow: none !important;
+}
+
+body[data-input-style="underlined"] .ant-form-item-has-error .ant-input,
+body[data-input-style="underlined"] .ant-form-item-has-error .ant-input-affix-wrapper,
+body[data-input-style="underlined"] .ant-form-item-has-error .ant-select:not(.language-switcher),
+body[data-input-style="underlined"] .ant-form-item-has-error .ant-picker {
+  border-bottom-color: var(--ant-color-error, #ef4444) !important;
+}
+
+/* ── Material line (classic Material underline) ── */
+body[data-input-style="material"] .ant-form-item:not(.field-item--hide-label):not(.field-item--inline-label) {
+  margin-bottom: 28px;
+}
+
+body[data-input-style="material"] .ant-form-item:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label {
+  padding-bottom: 0 !important;
+  margin-bottom: 2px;
+}
+
+body[data-input-style="material"] .ant-form-item:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label {
+  height: auto !important;
+  color: var(--mp-text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  transition: color var(--mp-transition);
+}
+
+body[data-input-style="material"] .ant-form-item:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label::after {
+  display: none !important;
+}
+
+body[data-input-style="material"] .ant-form-item:focus-within:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label {
+  color: var(--mp-primary);
+}
+
+body[data-input-style="material"] .ant-form-item-has-error:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label {
+  color: var(--ant-color-error, #ef4444);
+}
+
+body[data-input-style="material"] .ant-form-item-has-warning:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label {
+  color: var(--ant-color-warning, #f59e0b);
+}
+
+body[data-input-style="material"] .ant-form-item-control-input {
+  position: relative;
+}
+
+body[data-input-style="material"] .ant-form-item-control-input::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--mp-primary);
+  border-radius: 1px 1px 0 0;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+body[data-input-style="material"] .ant-form-item:focus-within .ant-form-item-control-input::after {
+  transform: scaleX(1);
+}
+
+body[data-input-style="material"] .ant-form-item-has-error .ant-form-item-control-input::after {
+  background: var(--ant-color-error, #ef4444);
+  transform: scaleX(1);
+}
+
+body[data-input-style="material"] .ant-form-item-has-warning .ant-form-item-control-input::after {
+  background: var(--ant-color-warning, #f59e0b);
+  transform: scaleX(1);
+}
+
+body[data-input-style="material"] .ant-input,
+body[data-input-style="material"] .ant-input-affix-wrapper,
+body[data-input-style="material"] .ant-input-number,
+body[data-input-style="material"] .ant-input-number-affix-wrapper,
+body[data-input-style="material"] .ant-picker,
+body[data-input-style="material"] .ant-select:not(.ant-select-borderless):not(.language-switcher),
+body[data-input-style="material"] .ant-mentions {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--mp-text) 28%, transparent) !important;
+  padding-inline: 0 !important;
+}
+
+body[data-input-style="material"] .ant-input-affix-wrapper .ant-input,
+body[data-input-style="material"] .ant-input-number-affix-wrapper .ant-input-number-input,
+body[data-input-style="material"] .ant-select-selector .ant-select-selection-search-input,
+body[data-input-style="material"] .ant-select-input {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body[data-input-style="material"] .ant-input-affix-wrapper,
+body[data-input-style="material"] .ant-picker,
+body[data-input-style="material"] .ant-select:not(.ant-select-borderless):not(.language-switcher),
+body[data-input-style="material"] .ant-input-number,
+body[data-input-style="material"] .ant-input-number-affix-wrapper,
+body[data-input-style="material"] .ant-mentions {
+  padding-inline-end: 28px !important;
+}
+
+body[data-input-style="material"] .ant-input:hover,
+body[data-input-style="material"] .ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled):hover,
+body[data-input-style="material"] .ant-picker:hover,
+body[data-input-style="material"] .ant-select:not(.ant-select-disabled):not(.language-switcher):hover {
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--mp-text) 55%, transparent) !important;
+}
+
+body[data-input-style="material"] .ant-input:focus,
+body[data-input-style="material"] .ant-input-focused,
+body[data-input-style="material"] .ant-input-affix-wrapper-focused,
+body[data-input-style="material"] .ant-picker-focused,
+body[data-input-style="material"] .ant-select-focused:not(.language-switcher),
+body[data-input-style="material"] .ant-input-number-focused,
+body[data-input-style="material"] .ant-mentions-focused {
+  box-shadow: inset 0 -1px 0 transparent !important;
+}
+
+body[data-input-style="material"] .ant-form-item-has-error .ant-input,
+body[data-input-style="material"] .ant-form-item-has-error .ant-input-affix-wrapper,
+body[data-input-style="material"] .ant-form-item-has-error .ant-select:not(.language-switcher),
+body[data-input-style="material"] .ant-form-item-has-error .ant-picker,
+body[data-input-style="material"] .ant-form-item-has-error .ant-input-number {
+  box-shadow: inset 0 -1px 0 var(--ant-color-error, #ef4444) !important;
+}
+
+body[data-input-style="material"] .ant-form-item-explain,
+body[data-input-style="material"] .ant-form-item-extra {
+  margin-top: 6px;
+}
+
+/* caret / focus ring color follows theme primary */
+body[data-input-style="material"] .ant-input,
+body[data-input-style="material"] .ant-input-affix-wrapper input,
+body[data-input-style="material"] .ant-input-number-input,
+body[data-input-style="material"] textarea.ant-input {
+  caret-color: var(--mp-primary);
+}
+
+/* ── Soft ── */
+body[data-input-style="soft"] .ant-form-item:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label {
+  font-weight: 500;
+  color: var(--mp-text-muted);
+}
+
+body[data-input-style="soft"] .ant-form-item:not(.field-item--hide-label):not(.field-item--inline-label) .ant-form-item-label > label::after {
+  display: none !important;
+}
+
+body[data-input-style="soft"] .ant-input,
+body[data-input-style="soft"] .ant-input-affix-wrapper,
+body[data-input-style="soft"] .ant-input-number,
+body[data-input-style="soft"] .ant-input-number-affix-wrapper,
+body[data-input-style="soft"] .ant-picker,
+body[data-input-style="soft"] .ant-select:not(.ant-select-borderless):not(.language-switcher),
+body[data-input-style="soft"] .ant-mentions {
+  border: none !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--mp-primary) 7%, var(--mp-bg)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-primary) 10%, transparent) !important;
+}
+
+body[data-input-style="soft"] .ant-input-textarea textarea,
+body[data-input-style="soft"] textarea.ant-input {
+  border-radius: 18px !important;
+}
+
+body[data-input-style="soft"] .ant-input:hover,
+body[data-input-style="soft"] .ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled):hover,
+body[data-input-style="soft"] .ant-picker:hover,
+body[data-input-style="soft"] .ant-select:not(.ant-select-disabled):not(.language-switcher):hover {
+  background: color-mix(in srgb, var(--mp-primary) 11%, var(--mp-bg)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-primary) 22%, transparent) !important;
+}
+
+body[data-input-style="soft"] .ant-input:focus,
+body[data-input-style="soft"] .ant-input-focused,
+body[data-input-style="soft"] .ant-input-affix-wrapper-focused,
+body[data-input-style="soft"] .ant-picker-focused,
+body[data-input-style="soft"] .ant-select-focused:not(.language-switcher) {
+  background: var(--mp-surface) !important;
+  box-shadow:
+    inset 0 0 0 1.5px var(--mp-primary),
+    0 0 0 3px color-mix(in srgb, var(--mp-primary) 14%, transparent) !important;
+}
+
+body[data-input-style="soft"] .ant-form-item-has-error .ant-input,
+body[data-input-style="soft"] .ant-form-item-has-error .ant-input-affix-wrapper,
+body[data-input-style="soft"] .ant-form-item-has-error .ant-select:not(.language-switcher),
+body[data-input-style="soft"] .ant-form-item-has-error .ant-picker {
+  background: color-mix(in srgb, #ef4444 8%, var(--mp-surface)) !important;
+  box-shadow: inset 0 0 0 1.5px var(--ant-color-error, #ef4444) !important;
+}
+
+/* Keep search / filter compact controls readable in soft mode */
+body[data-input-style="soft"] .filter-checkbox-list__search.ant-input-affix-wrapper,
+body[data-input-style="soft"] .search-input,
+body[data-input-style="soft"] .language-switcher {
+  border-radius: 10px !important;
+}
+
+/*
+ * Search / filter chrome must NOT inherit form input-style variants
+ * (material underline, filled bottom border, soft pill, etc.)
+ */
+body[data-input-style]:not([data-input-style="default"]) .search-input .ant-input,
+body[data-input-style]:not([data-input-style="default"]) .search-input .ant-input-affix-wrapper,
+body[data-input-style]:not([data-input-style="default"]) .search-input-container .ant-input,
+body[data-input-style]:not([data-input-style="default"]) .search-input-container .ant-input-affix-wrapper,
+body[data-input-style]:not([data-input-style="default"]) .filter-checkbox-list__search.ant-input-affix-wrapper,
+body[data-input-style]:not([data-input-style="default"]) .filter-checkbox-list > .ant-input-affix-wrapper {
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: var(--mp-border) !important;
+  background: var(--mp-surface) !important;
+  box-shadow: none !important;
+  padding-inline: 11px !important;
+}
+
+body[data-input-style]:not([data-input-style="default"]) .search-input .ant-input-affix-wrapper .ant-input,
+body[data-input-style]:not([data-input-style="default"]) .search-input-container .ant-input-affix-wrapper .ant-input {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding-inline: 0 !important;
+}
+
+body[data-input-style]:not([data-input-style="default"]) .search-input .ant-input:hover,
+body[data-input-style]:not([data-input-style="default"]) .search-input .ant-input:focus,
+body[data-input-style]:not([data-input-style="default"]) .search-input .ant-input-focused,
+body[data-input-style]:not([data-input-style="default"]) .search-input .ant-input-affix-wrapper:hover,
+body[data-input-style]:not([data-input-style="default"]) .search-input .ant-input-affix-wrapper-focused,
+body[data-input-style]:not([data-input-style="default"]) .search-input-container .ant-input:hover,
+body[data-input-style]:not([data-input-style="default"]) .search-input-container .ant-input:focus,
+body[data-input-style]:not([data-input-style="default"]) .search-input-container .ant-input-affix-wrapper:hover,
+body[data-input-style]:not([data-input-style="default"]) .search-input-container .ant-input-affix-wrapper-focused,
+body[data-input-style]:not([data-input-style="default"]) .filter-checkbox-list__search.ant-input-affix-wrapper:hover,
+body[data-input-style]:not([data-input-style="default"]) .filter-checkbox-list__search.ant-input-affix-wrapper-focused {
+  border-color: var(--mp-primary-light) !important;
+  box-shadow: none !important;
+}
+
+/* Soft pill radius looks wrong on compact search — keep normal corners */
+body[data-input-style="soft"] .search-input .ant-input,
+body[data-input-style="soft"] .search-input .ant-input-affix-wrapper,
+body[data-input-style="soft"] .search-input-container .ant-input,
+body[data-input-style="soft"] .search-input-container .ant-input-affix-wrapper {
+  border-radius: 0 !important;
+}
+
+body[data-input-style="material"] .search-input-container .ant-form-item-control-input::after,
+body[data-input-style="material"] .search-input .ant-form-item-control-input::after {
+  display: none !important;
+}
+
+/*
+ * Ant Design 6 Select: border/background live on the root `.ant-select`
+ * (CSS vars), not on a nested `.ant-select-selector`.
+ */
+body[data-input-style]:not([data-input-style="default"]) .ant-select:not(.ant-select-borderless):not(.language-switcher) {
+  transition:
+    border-color var(--mp-transition),
+    box-shadow var(--mp-transition),
+    background-color var(--mp-transition),
+    border-radius var(--mp-transition) !important;
+}
+
+body[data-input-style="outlined"] .ant-select:not(.ant-select-borderless):not(.language-switcher) {
+  --ant-select-border-color: var(--mp-border);
+  --ant-select-background-color: var(--mp-surface);
+  --ant-select-border-radius: 8px;
+  --ant-select-border-size: 1.5px;
+  border-color: var(--mp-border) !important;
+}
+
+body[data-input-style="outlined"] .ant-select:not(.ant-select-disabled):not(.language-switcher):hover {
+  --ant-select-border-color: var(--mp-primary-light);
+  border-color: var(--mp-primary-light) !important;
+}
+
+body[data-input-style="outlined"] .ant-select-focused:not(.language-switcher),
+body[data-input-style="outlined"] .ant-select-open:not(.language-switcher) {
+  --ant-select-border-color: var(--mp-primary);
+  border-color: var(--mp-primary) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mp-primary) 16%, transparent) !important;
+}
+
+body[data-input-style="filled"] .ant-select:not(.ant-select-borderless):not(.language-switcher) {
+  --ant-select-border-color: transparent;
+  --ant-select-background-color: color-mix(in srgb, var(--mp-primary) 7%, var(--mp-surface));
+  --ant-select-border-size: 0;
+  border: none !important;
+  border-bottom: 2px solid color-mix(in srgb, var(--mp-primary) 35%, var(--mp-border)) !important;
+  border-radius: 10px 10px 0 0 !important;
+  background: color-mix(in srgb, var(--mp-primary) 7%, var(--mp-surface)) !important;
+  box-shadow: none !important;
+}
+
+body[data-input-style="filled"] .ant-select:not(.ant-select-disabled):not(.language-switcher):hover,
+body[data-input-style="filled"] .ant-select-focused:not(.language-switcher),
+body[data-input-style="filled"] .ant-select-open:not(.language-switcher) {
+  --ant-select-background-color: color-mix(in srgb, var(--mp-primary) 12%, var(--mp-surface));
+  background: color-mix(in srgb, var(--mp-primary) 12%, var(--mp-surface)) !important;
+  border-bottom-color: var(--mp-primary) !important;
+  box-shadow: none !important;
+}
+
+body[data-input-style="underlined"] .ant-select:not(.ant-select-borderless):not(.language-switcher) {
+  --ant-select-border-color: transparent;
+  --ant-select-background-color: transparent;
+  --ant-select-border-size: 0;
+  border: none !important;
+  border-bottom: 2px solid var(--mp-border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-inline: 2px !important;
+}
+
+body[data-input-style="underlined"] .ant-select:not(.ant-select-disabled):not(.language-switcher):hover,
+body[data-input-style="underlined"] .ant-select-focused:not(.language-switcher),
+body[data-input-style="underlined"] .ant-select-open:not(.language-switcher) {
+  border-bottom-color: var(--mp-primary) !important;
+  box-shadow: none !important;
+}
+
+body[data-input-style="material"] .ant-select:not(.ant-select-borderless):not(.language-switcher) {
+  --ant-select-border-color: transparent;
+  --ant-select-background-color: transparent;
+  --ant-select-border-size: 0;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--mp-text) 28%, transparent) !important;
+  padding-inline: 0 28px !important;
+}
+
+body[data-input-style="material"] .ant-select:not(.ant-select-disabled):not(.language-switcher):hover {
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--mp-text) 55%, transparent) !important;
+}
+
+body[data-input-style="material"] .ant-select-focused:not(.language-switcher),
+body[data-input-style="material"] .ant-select-open:not(.language-switcher) {
+  box-shadow: inset 0 -1px 0 transparent !important;
+}
+
+body[data-input-style="soft"] .ant-select:not(.ant-select-borderless):not(.language-switcher) {
+  --ant-select-border-color: transparent;
+  --ant-select-background-color: color-mix(in srgb, var(--mp-primary) 7%, var(--mp-bg));
+  --ant-select-border-size: 0;
+  --ant-select-border-radius: 999px;
+  border: none !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--mp-primary) 7%, var(--mp-bg)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-primary) 10%, transparent) !important;
+}
+
+body[data-input-style="soft"] .ant-select:not(.ant-select-disabled):not(.language-switcher):hover {
+  --ant-select-background-color: color-mix(in srgb, var(--mp-primary) 11%, var(--mp-bg));
+  background: color-mix(in srgb, var(--mp-primary) 11%, var(--mp-bg)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-primary) 22%, transparent) !important;
+}
+
+body[data-input-style="soft"] .ant-select-focused:not(.language-switcher),
+body[data-input-style="soft"] .ant-select-open:not(.language-switcher) {
+  --ant-select-background-color: var(--mp-surface);
+  background: var(--mp-surface) !important;
+  box-shadow:
+    inset 0 0 0 1.5px var(--mp-primary),
+    0 0 0 3px color-mix(in srgb, var(--mp-primary) 14%, transparent) !important;
+}
+
+/* ─── Upload field styles (Dragger / picture-card / avatar / button) ─── */
+body[data-input-style]:not([data-input-style="default"]) .ant-upload-drag,
+body[data-input-style]:not([data-input-style="default"]) .ant-upload-wrapper.ant-upload-picture-card-wrapper .ant-upload.ant-upload-select,
+body[data-input-style]:not([data-input-style="default"]) .ant-upload-wrapper.ant-upload-picture-circle-wrapper .ant-upload.ant-upload-select,
+body[data-input-style]:not([data-input-style="default"]) .mp-upload-avatar .ant-upload.ant-upload-select,
+body[data-input-style]:not([data-input-style="default"]) .ant-upload-list-picture .ant-upload-list-item,
+body[data-input-style]:not([data-input-style="default"]) .ant-upload-list-picture-card .ant-upload-list-item,
+body[data-input-style]:not([data-input-style="default"]) .ant-upload-list-picture-circle .ant-upload-list-item {
+  transition:
+    border-color var(--mp-transition),
+    box-shadow var(--mp-transition),
+    background-color var(--mp-transition),
+    border-radius var(--mp-transition) !important;
+}
+
+/* Outlined */
+body[data-input-style="outlined"] .ant-upload-drag,
+body[data-input-style="outlined"] .ant-upload-wrapper.ant-upload-picture-card-wrapper .ant-upload.ant-upload-select,
+body[data-input-style="outlined"] .mp-upload-avatar .ant-upload.ant-upload-select {
+  border-width: 1.5px !important;
+  border-style: dashed !important;
+  border-color: var(--mp-border) !important;
+  border-radius: 8px !important;
+  background: var(--mp-surface) !important;
+}
+
+body[data-input-style="outlined"] .ant-upload-wrapper.ant-upload-picture-circle-wrapper .ant-upload.ant-upload-select {
+  border-width: 1.5px !important;
+  border-style: dashed !important;
+  border-color: var(--mp-border) !important;
+  background: var(--mp-surface) !important;
+}
+
+body[data-input-style="outlined"] .ant-upload-drag:not(.ant-upload-disabled):hover,
+body[data-input-style="outlined"] .ant-upload-drag-hover:not(.ant-upload-disabled),
+body[data-input-style="outlined"] .ant-upload-wrapper.ant-upload-picture-card-wrapper .ant-upload.ant-upload-select:not(.ant-upload-disabled):hover,
+body[data-input-style="outlined"] .ant-upload-wrapper.ant-upload-picture-circle-wrapper .ant-upload.ant-upload-select:not(.ant-upload-disabled):hover,
+body[data-input-style="outlined"] .mp-upload-avatar .ant-upload.ant-upload-select:not(.ant-upload-disabled):hover {
+  border-color: var(--mp-primary) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mp-primary) 14%, transparent) !important;
+}
+
+body[data-input-style="outlined"] .ant-upload-drag .ant-upload-drag-icon .anticon,
+body[data-input-style="outlined"] .mp-upload-avatar__trigger {
+  color: var(--mp-primary) !important;
+}
+
+body[data-input-style="outlined"] .ant-upload-wrapper:not(.mp-upload-dragger):not(.mp-upload-avatar) > .ant-upload .ant-btn {
+  border-radius: 8px !important;
+  border-width: 1.5px !important;
+}
+
+/* Filled */
+body[data-input-style="filled"] .ant-upload-drag,
+body[data-input-style="filled"] .ant-upload-wrapper.ant-upload-picture-card-wrapper .ant-upload.ant-upload-select,
+body[data-input-style="filled"] .ant-upload-wrapper.ant-upload-picture-circle-wrapper .ant-upload.ant-upload-select,
+body[data-input-style="filled"] .mp-upload-avatar .ant-upload.ant-upload-select {
+  border: none !important;
+  border-bottom: 2px solid color-mix(in srgb, var(--mp-primary) 35%, var(--mp-border)) !important;
+  border-radius: 10px 10px 0 0 !important;
+  background: color-mix(in srgb, var(--mp-primary) 7%, var(--mp-surface)) !important;
+  box-shadow: none !important;
+}
+
+body[data-input-style="filled"] .ant-upload-wrapper.ant-upload-picture-circle-wrapper .ant-upload.ant-upload-select,
+body[data-input-style="filled"] .mp-upload-avatar .ant-upload.ant-upload-select {
+  border-radius: 50% !important;
+  border: none !important;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--mp-primary) 28%, transparent) !important;
+}
+
+body[data-input-style="filled"] .ant-upload-drag:not(.ant-upload-disabled):hover,
+body[data-input-style="filled"] .ant-upload-drag-hover:not(.ant-upload-disabled),
+body[data-input-style="filled"] .ant-upload-wrapper.ant-upload-picture-card-wrapper .ant-upload.ant-upload-select:not(.ant-upload-disabled):hover {
+  background: color-mix(in srgb, var(--mp-primary) 12%, var(--mp-surface)) !important;
+  border-bottom-color: var(--mp-primary) !important;
+}
+
+body[data-input-style="filled"] .ant-upload-drag .ant-upload-drag-icon .anticon,
+body[data-input-style="filled"] .mp-upload-avatar__trigger {
+  color: var(--mp-primary) !important;
+}
+
+body[data-input-style="filled"] .ant-upload-wrapper:not(.mp-upload-dragger):not(.mp-upload-avatar) > .ant-upload .ant-btn {
+  border: none !important;
+  border-bottom: 2px solid color-mix(in srgb, var(--mp-primary) 35%, var(--mp-border)) !important;
+  border-radius: 10px 10px 0 0 !important;
+  background: color-mix(in srgb, var(--mp-primary) 7%, var(--mp-surface)) !important;
+  box-shadow: none !important;
+}
+
+/* Underlined */
+body[data-input-style="underlined"] .ant-upload-drag {
+  border: none !important;
+  border-bottom: 2px solid var(--mp-border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body[data-input-style="underlined"] .ant-upload-wrapper.ant-upload-picture-card-wrapper .ant-upload.ant-upload-select,
+body[data-input-style="underlined"] .ant-upload-wrapper.ant-upload-picture-circle-wrapper .ant-upload.ant-upload-select,
+body[data-input-style="underlined"] .mp-upload-avatar .ant-upload.ant-upload-select {
+  border: none !important;
+  border-bottom: 2px solid var(--mp-border) !important;
+  border-radius: 0 !important;
+  background: color-mix(in srgb, var(--mp-primary) 4%, transparent) !important;
+  box-shadow: none !important;
+}
+
+body[data-input-style="underlined"] .ant-upload-wrapper.ant-upload-picture-circle-wrapper .ant-upload.ant-upload-select,
+body[data-input-style="underlined"] .mp-upload-avatar .ant-upload.ant-upload-select {
+  border-radius: 50% !important;
+  border: none !important;
+  box-shadow: inset 0 -2px 0 var(--mp-border) !important;
+}
+
+body[data-input-style="underlined"] .ant-upload-drag:not(.ant-upload-disabled):hover,
+body[data-input-style="underlined"] .ant-upload-drag-hover:not(.ant-upload-disabled),
+body[data-input-style="underlined"] .ant-upload-wrapper.ant-upload-picture-card-wrapper .ant-upload.ant-upload-select:not(.ant-upload-disabled):hover {
+  border-bottom-color: var(--mp-primary) !important;
+}
+
+body[data-input-style="underlined"] .ant-upload-drag .ant-upload-drag-icon .anticon,
+body[data-input-style="underlined"] .mp-upload-avatar__trigger {
+  color: var(--mp-primary) !important;
+}
+
+body[data-input-style="underlined"] .ant-upload-wrapper:not(.mp-upload-dragger):not(.mp-upload-avatar) > .ant-upload .ant-btn {
+  border: none !important;
+  border-bottom: 2px solid var(--mp-border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-inline: 2px !important;
+}
+
+/* Material line */
+body[data-input-style="material"] .ant-upload-drag {
+  position: relative;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--mp-text) 28%, transparent) !important;
+}
+
+body[data-input-style="material"] .ant-upload-wrapper.ant-upload-picture-card-wrapper .ant-upload.ant-upload-select,
+body[data-input-style="material"] .ant-upload-wrapper.ant-upload-picture-circle-wrapper .ant-upload.ant-upload-select,
+body[data-input-style="material"] .mp-upload-avatar .ant-upload.ant-upload-select {
+  border: none !important;
+  border-radius: 0 !important;
+  background: color-mix(in srgb, var(--mp-primary) 5%, transparent) !important;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--mp-text) 28%, transparent) !important;
+}
+
+body[data-input-style="material"] .ant-upload-wrapper.ant-upload-picture-circle-wrapper .ant-upload.ant-upload-select,
+body[data-input-style="material"] .mp-upload-avatar .ant-upload.ant-upload-select {
+  border-radius: 50% !important;
+}
+
+body[data-input-style="material"] .ant-form-item:focus-within .ant-upload-drag,
+body[data-input-style="material"] .ant-upload-drag:not(.ant-upload-disabled):hover,
+body[data-input-style="material"] .ant-upload-drag-hover:not(.ant-upload-disabled) {
+  box-shadow: inset 0 -2px 0 var(--mp-primary) !important;
+}
+
+body[data-input-style="material"] .ant-upload-drag .ant-upload-drag-icon .anticon,
+body[data-input-style="material"] .mp-upload-avatar__trigger {
+  color: var(--mp-primary) !important;
+}
+
+body[data-input-style="material"] .ant-upload-wrapper:not(.mp-upload-dragger):not(.mp-upload-avatar) > .ant-upload .ant-btn {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--mp-text) 28%, transparent) !important;
+  padding-inline: 0 !important;
+}
+
+body[data-input-style="material"] .ant-form-item:focus-within .ant-upload-wrapper:not(.mp-upload-dragger):not(.mp-upload-avatar) > .ant-upload .ant-btn,
+body[data-input-style="material"] .ant-upload-wrapper:not(.mp-upload-dragger):not(.mp-upload-avatar) > .ant-upload .ant-btn:hover {
+  box-shadow: inset 0 -2px 0 var(--mp-primary) !important;
+  color: var(--mp-primary) !important;
+}
+
+/* Soft */
+body[data-input-style="soft"] .ant-upload-drag,
+body[data-input-style="soft"] .ant-upload-wrapper.ant-upload-picture-card-wrapper .ant-upload.ant-upload-select {
+  border: none !important;
+  border-radius: 18px !important;
+  background: color-mix(in srgb, var(--mp-primary) 7%, var(--mp-bg)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-primary) 12%, transparent) !important;
+}
+
+body[data-input-style="soft"] .ant-upload-wrapper.ant-upload-picture-circle-wrapper .ant-upload.ant-upload-select,
+body[data-input-style="soft"] .mp-upload-avatar .ant-upload.ant-upload-select {
+  border: none !important;
+  border-radius: 50% !important;
+  background: color-mix(in srgb, var(--mp-primary) 7%, var(--mp-bg)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-primary) 12%, transparent) !important;
+}
+
+body[data-input-style="soft"] .ant-upload-drag:not(.ant-upload-disabled):hover,
+body[data-input-style="soft"] .ant-upload-drag-hover:not(.ant-upload-disabled),
+body[data-input-style="soft"] .ant-upload-wrapper.ant-upload-picture-card-wrapper .ant-upload.ant-upload-select:not(.ant-upload-disabled):hover,
+body[data-input-style="soft"] .ant-upload-wrapper.ant-upload-picture-circle-wrapper .ant-upload.ant-upload-select:not(.ant-upload-disabled):hover,
+body[data-input-style="soft"] .mp-upload-avatar .ant-upload.ant-upload-select:not(.ant-upload-disabled):hover {
+  background: color-mix(in srgb, var(--mp-primary) 12%, var(--mp-bg)) !important;
+  box-shadow:
+    inset 0 0 0 1.5px var(--mp-primary),
+    0 0 0 3px color-mix(in srgb, var(--mp-primary) 12%, transparent) !important;
+}
+
+body[data-input-style="soft"] .ant-upload-drag .ant-upload-drag-icon .anticon,
+body[data-input-style="soft"] .mp-upload-avatar__trigger {
+  color: var(--mp-primary) !important;
+}
+
+body[data-input-style="soft"] .ant-upload-wrapper:not(.mp-upload-dragger):not(.mp-upload-avatar) > .ant-upload .ant-btn {
+  border: none !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--mp-primary) 7%, var(--mp-bg)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-primary) 12%, transparent) !important;
+}
+
+/* Upload list cards follow the same language */
+body[data-input-style="outlined"] .ant-upload-list-picture .ant-upload-list-item,
+body[data-input-style="outlined"] .ant-upload-list-picture-card .ant-upload-list-item {
+  border-width: 1.5px !important;
+  border-radius: 8px !important;
+  border-color: var(--mp-border) !important;
+  background: var(--mp-surface) !important;
+}
+
+body[data-input-style="filled"] .ant-upload-list-picture .ant-upload-list-item,
+body[data-input-style="filled"] .ant-upload-list-picture-card .ant-upload-list-item {
+  border: none !important;
+  border-bottom: 2px solid color-mix(in srgb, var(--mp-primary) 25%, var(--mp-border)) !important;
+  border-radius: 10px 10px 0 0 !important;
+  background: color-mix(in srgb, var(--mp-primary) 6%, var(--mp-surface)) !important;
+}
+
+body[data-input-style="underlined"] .ant-upload-list-picture .ant-upload-list-item,
+body[data-input-style="underlined"] .ant-upload-list-picture-card .ant-upload-list-item,
+body[data-input-style="material"] .ant-upload-list-picture .ant-upload-list-item,
+body[data-input-style="material"] .ant-upload-list-picture-card .ant-upload-list-item {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--mp-text) 22%, transparent) !important;
+}
+
+body[data-input-style="soft"] .ant-upload-list-picture .ant-upload-list-item,
+body[data-input-style="soft"] .ant-upload-list-picture-card .ant-upload-list-item {
+  border: none !important;
+  border-radius: 14px !important;
+  background: color-mix(in srgb, var(--mp-primary) 6%, var(--mp-bg)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-primary) 12%, transparent) !important;
 }

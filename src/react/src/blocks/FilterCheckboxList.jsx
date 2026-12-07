@@ -134,17 +134,45 @@ function renderHighlightedLabel(label, ranges) {
   return nodes;
 }
 
-function buildOptionIndex(data) {
+function isBlankLabel(raw) {
+  return raw == null || String(raw).trim() === "";
+}
+
+function isEmptyFilterValue(value) {
+  return value == null || value === "";
+}
+
+/** Extra tokens so null/blank options stay findable in filter search. */
+const EMPTY_SEARCH_ALIASES = [
+  "null",
+  "empty",
+  "unset",
+  "خالی",
+  "پر نشده",
+  "نال",
+  "leer",
+];
+
+function buildOptionIndex(data, emptyLabel = "") {
   const source = data ?? [];
   const indexedOptions = new Array(source.length);
 
   for (let i = 0; i < source.length; i++) {
     const item = source[i];
-    const label = String(item.label ?? item.text ?? "");
+    const rawLabel = item?.label ?? item?.text;
+    const blank = isBlankLabel(rawLabel);
+    const emptyValue = isEmptyFilterValue(item?.value);
+    const label = blank ? emptyLabel || "—" : String(rawLabel);
+    // Null/empty values (and blank labels) stay findable via "خالی" / "empty" search.
+    const searchSource =
+      blank || emptyValue
+        ? [label, ...EMPTY_SEARCH_ALIASES].filter(Boolean).join(" ")
+        : label;
     indexedOptions[i] = {
-      value: item.value,
+      // Preserve "" vs null — host APIs may treat them differently.
+      value: item?.value === undefined ? null : item.value,
       label,
-      searchText: normalizeSearchText(label),
+      searchText: normalizeSearchText(searchSource),
     };
   }
 
@@ -397,9 +425,11 @@ function FilterCheckboxList({
   const selectedKeysRef = useRef(selectedKeys);
   selectedKeysRef.current = selectedKeys;
 
+  const emptyLabel = t.FILTER_EMPTY_VALUE || "—";
+
   const { indexedOptions, totalCount } = useMemo(
-    () => buildOptionIndex(data),
-    [data]
+    () => buildOptionIndex(data, emptyLabel),
+    [data, emptyLabel]
   );
 
   const optionsByKey = useMemo(() => {

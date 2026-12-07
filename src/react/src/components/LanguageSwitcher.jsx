@@ -9,7 +9,7 @@ import { persistPanelLangOnServer } from "../lib/persistPanelLang";
 
 /**
  * Compact locale picker — hidden when `MEHR_PANEL_LOCALES` lists only one code.
- * @param {{ variant?: "header" | "default" }} props
+ * @param {{ variant?: "header" | "settings" | "default" }} props
  */
 export default function LanguageSwitcher({ variant = "default" }) {
   const queryClient = useQueryClient();
@@ -36,6 +36,7 @@ export default function LanguageSwitcher({ variant = "default" }) {
   const className = [
     "language-switcher",
     variant === "header" && "language-switcher--header",
+    variant === "settings" && "language-switcher--settings",
   ]
     .filter(Boolean)
     .join(" ");

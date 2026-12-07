@@ -6,6 +6,7 @@ import { useGetColumns, useGetData } from "../Request";
 import { defaultFilter } from "../constants/config";
 import useGetParams from "./useGetParams";
 import { useTableColumns } from "./useTableColumns";
+import useIndexViews from "./useIndexViews";
 import { useLanguage } from "../context/LanguageContext";
 import useDocumentTitle from "./useDocumentTitle";
 import { getLoadBlockedStatus, isQueryLoadBlocked } from "../lib/queryErrors";
@@ -35,6 +36,23 @@ export default function useIndexPage() {
       : aiFilterKeys.length > 0
   );
 
+  const {
+    moduleViews,
+    activeViewKey,
+    defaultViewKey,
+    viewColumns,
+    savingView,
+    deletingView,
+    selectView,
+    saveView,
+    deleteView,
+  } = useIndexViews({
+    pageModule,
+    pagination,
+    setPagination,
+    aiMode,
+  });
+
   const { data: pageData, ...pageDataQuery } = useGetColumns(
     pageModule,
     pagination,
@@ -47,7 +65,7 @@ export default function useIndexPage() {
     pageDataQuery.isLoading ? t.LOADING : pageData?.configs?.module_title
   );
 
-  const columns = useTableColumns(pageData, pagination, form);
+  const columns = useTableColumns(pageData, pagination, form, viewColumns);
 
   const isEditing = useCallback(
     (record) => record.key === pageId,
@@ -296,5 +314,13 @@ export default function useIndexPage() {
     handleColumnChange,
     handlePaginationChange,
     removeFilterKey,
+    moduleViews,
+    activeViewKey,
+    defaultViewKey,
+    savingView,
+    deletingView,
+    selectView,
+    saveView,
+    deleteView,
   };
 }

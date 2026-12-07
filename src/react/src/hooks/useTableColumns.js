@@ -5,9 +5,10 @@ import { useLanguage } from "../context/LanguageContext";
 import { filterValueForTable } from "../lib/helpers";
 
 /**
- * Hook to manage table columns with filtering and showAllSwitch support
+ * Hook to manage table columns with filtering and showAllSwitch support.
+ * @param {string[]|null} [viewColumns] — fieldNames from a saved index view
  */
-export const useTableColumns = (pageData, pagination, form) => {
+export const useTableColumns = (pageData, pagination, form, viewColumns = null) => {
   const { pageModule } = useParams();
   const [urlParams] = useSearchParams();
   const { t } = useLanguage();
@@ -21,11 +22,9 @@ export const useTableColumns = (pageData, pagination, form) => {
       return [];
     }
 
-    // Handle URL column params (custom view)
-    if (urlParams.get("columns")) {
-      const columns = urlParams.get("columns").split(",");
+    const mapFilteredCols = (fieldNames) => {
       const filteredCols = pageData.cols
-        .filter((col) => columns.includes(col.fieldName))
+        .filter((col) => fieldNames.includes(col.fieldName))
         .map((col) => ({
           ...col,
           filteredValue: filterValueForTable(
@@ -37,8 +36,20 @@ export const useTableColumns = (pageData, pagination, form) => {
               ? pagination?.sorter.order
               : null,
         }));
-      filteredCols.push(createActionsColumn(pageData.configs, pageModule, form, t));
+      filteredCols.push(
+        createActionsColumn(pageData.configs, pageModule, form, t)
+      );
       return filteredCols;
+    };
+
+    // Handle URL column params (custom / shared view)
+    if (urlParams.get("columns")) {
+      return mapFilteredCols(urlParams.get("columns").split(","));
+    }
+
+    // Saved index view columns (fieldNames from GET/POST /mehr-panel)
+    if (Array.isArray(viewColumns) && viewColumns.length > 0) {
+      return mapFilteredCols(viewColumns);
     }
 
     // Map columns with filters and sorters
@@ -98,5 +109,5 @@ export const useTableColumns = (pageData, pagination, form) => {
     // Default: return all columns
     newData.push(createActionsColumn(pageData.configs, pageModule, form, t));
     return newData;
-  }, [pageData, pagination, pageModule, form, urlParams, t]);
+  }, [pageData, pagination, pageModule, form, urlParams, t, viewColumns]);
 };

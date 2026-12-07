@@ -7,6 +7,7 @@ import responseErrorHandler from "./lib/helpers/responseErrorHandler";
 
 import MyApp from "./MyApp";
 import { LanguageProvider } from "./context/LanguageContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import { getNotificationApi } from "./lib/notificationService";
 
 import "./assets/index.css";
@@ -44,10 +45,12 @@ console.log(`TIRDAD ABBASI AND MEHRDAD ABBASI`);
 root.render(
   <QueryClientProvider client={queryClient}>
     <LanguageProvider>
-      <MyApp />
-      {import.meta.env.DEV && (
-        <ReactQueryDevtools initialIsOpen={false} />
-      )}
+      <ThemeProvider>
+        <MyApp />
+        {import.meta.env.DEV && (
+          <ReactQueryDevtools initialIsOpen={false} />
+        )}
+      </ThemeProvider>
     </LanguageProvider>
   </QueryClientProvider>
 );

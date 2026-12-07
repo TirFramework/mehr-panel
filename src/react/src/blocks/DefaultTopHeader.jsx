@@ -1,12 +1,15 @@
 import React from "react";
-import { Layout, Row, Typography, Button, Col, Space } from "antd";
+import { Layout, Row, Typography, Button, Col, Space, Tooltip } from "antd";
 import { useNavigate } from "react-router-dom";
-import { LogoutOutlined, ExportOutlined } from "@ant-design/icons";
+import {
+  LogoutOutlined,
+  ExportOutlined,
+  SettingOutlined,
+} from "@ant-design/icons";
 import { clearApiToken } from "../lib/authToken";
 import * as api from "../api";
 import Config from "../constants/config";
 import { useLanguage } from "../context/LanguageContext";
-import LanguageSwitcher from "../components/LanguageSwitcher";
 
 const { Header } = Layout;
 
@@ -37,8 +40,14 @@ export default function DefaultTopHeader({ username, name }) {
         </Col>
         <Col>
           <Space align="center">
-            <LanguageSwitcher variant="header" />
             <div className="username">{username}</div>
+            <Tooltip title={t.SETTINGS_TITLE}>
+              <Button
+                icon={<SettingOutlined />}
+                onClick={() => navigate(`/${Config.prefix}/settings`)}
+                aria-label={t.SETTINGS_TITLE}
+              />
+            </Tooltip>
             <Button onClick={logout} icon={<LogoutOutlined />}>
               <span className="logout-text">{t.LOGOUT}</span>
             </Button>

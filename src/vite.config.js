@@ -10,7 +10,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const dynamicPages = loadDynamicPages(
-  resolve(__dirname, "resources/admin/src/dynamic-pages")
+  resolve(__dirname, "resources/admin/src/dynamic-pages"),
 );
 
 function ensureBuildPanelGitignore() {
@@ -52,6 +52,10 @@ export default defineConfig({
   ],
 
   define: dynamicPagesDefine(dynamicPages),
+
+  resolve: {
+    dedupe: ["react", "react-dom"],
+  },
 
   server: {
     https: false,

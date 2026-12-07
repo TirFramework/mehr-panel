@@ -13,7 +13,7 @@ A Laravel package for managing an admin panel.
    or for update
 
    ```bash
-   composer require tir/mehr-panel:12.8.90
+   composer require tir/mehr-panel:12.8.91
    ```
 
 2. Publish assets (initial setup):
@@ -102,6 +102,63 @@ If you use `php artisan config:cache`, run it again after changing `.env`.
 ### Panel language (server)
 
 `GET /mehr-panel` should return the user’s `lang` (as in `ProvidesPanelShell` in host apps). When the user picks a language in the switcher, the panel sends **`PUT …/user-settings`** with body `{ "panel_lang": "fa" }` (requires an API token). Implement that route on the host (e.g. update `user_settings.panel_lang`) so backend locale, menus, and validation stay in sync. If the route is missing (404), the UI still uses `localStorage` only.
+
+### Saved index views (optional)
+
+The index export menu always includes **Save view**. View tabs appear once `GET /mehr-panel` returns a **`views`** payload (keyed by module or a flat list with `module`).
+
+Supported `views` shapes:
+
+```json
+{
+  "views": {
+    "orders": [
+      {
+        "id": 1,
+        "name": "Active",
+        "color": "#1677ff",
+        "filters": {},
+        "search": null,
+        "sorter": {},
+        "columns": ["id", "status"]
+      }
+    ]
+  }
+}
+```
+
+or a flat array of views that each include `"module"`.
+
+Saving posts to **`POST /mehr-panel`** with:
+
+```json
+{
+  "view": {
+    "module": "orders",
+    "name": "Active",
+    "color": "#1677ff",
+    "filters": {},
+    "search": null,
+    "sorter": {},
+    "columns": ["id", "status"]
+  }
+}
+```
+
+Deleting a view posts to the same endpoint:
+
+```json
+{
+  "delete_view": {
+    "module": "orders",
+    "id": 1,
+    "name": "Active",
+    "key": "1"
+  }
+}
+```
+
+Pagination (`current` / `pageSize`) is not stored. Prefer returning an updated `views` object in the POST response so the UI can refresh without an extra GET.
 
 For standalone frontend dev inside the package (`src/react` without Laravel), use the same `MEHR_PANEL_*` names in `src/react/.env` (Vite `envPrefix` is `MEHR_PANEL_` only).
 

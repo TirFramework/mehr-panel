@@ -16,6 +16,7 @@ import Config from "../constants/config";
 import Search from "./Search";
 import AiSearch from "./AiSearch";
 import CustomCol from "./CustomCol";
+import IndexViewsTabs from "./IndexViewsTabs";
 import Field from "../components/Field";
 import Slot from "../components/Slot";
 import { getPlacementsForSearch, getSearchableFromCols, isCustomView } from "../lib/utils";
@@ -34,11 +35,15 @@ function humanizeFieldLabel(value) {
 }
 
 function filterValueTokens(val) {
-  if (Array.isArray(val)) return val.filter((v) => v != null && v !== "");
+  // Keep null/"" so "empty / not set" filters still get chip CSS tokens.
+  if (Array.isArray(val)) {
+    return val.map((v) => (v == null || v === "" ? "empty" : v));
+  }
   if (val && typeof val === "object") {
     return [val.from, val.to].filter((v) => v != null && v !== "");
   }
-  if (val != null && val !== "") return [val];
+  if (val === null || val === "") return ["empty"];
+  if (val != null) return [val];
   return [];
 }
 
@@ -78,6 +83,12 @@ function IndexShell({
     handleAiModeChange,
     handleColumnChange,
     removeFilterKey,
+    moduleViews,
+    activeViewKey,
+    defaultViewKey,
+    deletingView,
+    selectView,
+    deleteView,
   } = index;
 
   return (
@@ -106,24 +117,38 @@ function IndexShell({
           </>
         ) : (
           <>
-            <Title className="page-index__title">
-              {pageData?.configs?.module_title}{" "}
-              {isCustomView() && (
-                <small style={{ fontSize: "50%" }}>
-                  <Button
-                    icon={<ClearOutlined />}
-                    type="link"
-                    size="large"
-                    danger
-                    onClick={() => {
-                      setUrlParams({});
-                    }}
-                  >
-                    {t.CUSTOM_VIEW}
-                  </Button>
-                </small>
+            <div className="page-index__title-row">
+              <Title className="page-index__title">
+                {pageData?.configs?.module_title}{" "}
+                {isCustomView() && (
+                  <small style={{ fontSize: "50%" }}>
+                    <Button
+                      icon={<ClearOutlined />}
+                      type="link"
+                      size="large"
+                      danger
+                      onClick={() => {
+                        setUrlParams({});
+                      }}
+                    >
+                      {t.CUSTOM_VIEW}
+                    </Button>
+                  </small>
+                )}
+              </Title>
+
+              {moduleViews?.length > 0 && (
+                <IndexViewsTabs
+                  views={moduleViews}
+                  activeViewKey={activeViewKey}
+                  defaultViewKey={defaultViewKey}
+                  onSelect={selectView}
+                  onDelete={deleteView}
+                  deleting={deletingView}
+                  defaultLabel={t.DEFAULT_VIEW}
+                />
               )}
-            </Title>
+            </div>
 
             <Row
               align="bottom"
@@ -216,10 +241,21 @@ function IndexShell({
                                 key);
                           const titleText = humanizeFieldLabel(rawTitle);
                           const val = pagination.filters?.[key];
-                          const getLabel = (v) =>
-                            col?.filters?.find(
+                          const getLabel = (v) => {
+                            const match = col?.filters?.find(
                               (f) => String(f.value) === String(v)
-                            )?.label ?? v;
+                            );
+                            if (
+                              match?.label != null &&
+                              String(match.label).trim() !== ""
+                            ) {
+                              return match.label;
+                            }
+                            if (v == null || v === "") {
+                              return t.FILTER_EMPTY_VALUE || "—";
+                            }
+                            return match?.label ?? v;
+                          };
                           const display = Array.isArray(val)
                             ? val.slice(0, 3).map(getLabel).join(", ") +
                             (val.length > 3 ? " …" : "")
