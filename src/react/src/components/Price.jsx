@@ -4,6 +4,7 @@ import { InputNumber } from "antd";
 import { separationRules } from "../lib/helpers";
 import { LabeledFormItem, resolveReadonlyLabel, fieldCommentTooltip } from "../lib/fieldLabel";
 import Readonly from "../blocks/Readonly";
+import { useLanguage } from "../context/LanguageContext";
 import {
   formatNumberWithSeparator,
   parseNumberWithSeparator,
@@ -11,6 +12,7 @@ import {
 import InputAddonWrapper, { extractAddonOptions } from "./InputAddon";
 
 const Price = (props) => {
+  const { lang } = useLanguage();
   const currency = props.currency ?? props.options?.currency;
   const { addonBefore, addonAfter, inputOptions } = extractAddonOptions(
     props.options
@@ -59,7 +61,7 @@ const Price = (props) => {
         options={readonlyOptions}
         comment={props.comment}
       >
-        {formatNumberWithSeparator(props.value)}
+        {formatNumberWithSeparator(props.value, undefined, lang)}
       </Readonly>
     );
   }
@@ -91,7 +93,7 @@ const Price = (props) => {
           disabled={props.disabled}
           style={{ width: "100%" }}
           className="w-full"
-          formatter={(value) => formatNumberWithSeparator(value)}
+          formatter={(value) => formatNumberWithSeparator(value, undefined, lang)}
           parser={(value) => parseNumberWithSeparator(value)}
         />
       </InputAddonWrapper>

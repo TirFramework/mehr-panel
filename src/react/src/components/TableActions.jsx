@@ -109,7 +109,7 @@ export const InlineEdit = ({ id, form, data }) => {
   });
   const queryClient = useQueryClient();
   const { message } = App.useApp();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const handleFormSubmit = () => {
     form
@@ -126,7 +126,11 @@ export const InlineEdit = ({ id, form, data }) => {
           },
           requestBy: "inlineEdit",
           queryClient: queryClient,
-          queryClientKey: [`index-data-${pageModule}`, pagination],
+          queryClientKey: [
+            `index-data-${pageModule}`,
+            lang,
+            JSON.stringify(pagination || {}),
+          ],
         });
       })
       .catch((errorInfo) => {});

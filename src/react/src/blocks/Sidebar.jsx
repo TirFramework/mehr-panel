@@ -38,7 +38,7 @@ const MyIcon = memo(
 
 // Memoized Sidebar Component
 const Sidebar = memo(function App() {
-  const { t } = useLanguage();
+  const { t, localizeDigits } = useLanguage();
   const { data: menus } = useSidebar();
   const [isCollapsible, setIsCollapsible] = useLocalStorage("collapsible", {
     status: false,
@@ -239,7 +239,9 @@ const Sidebar = memo(function App() {
                       {children.length === 0 ? (
                         <Link className="menu__link" to={link} title={title}>
                           {title}
-                          {badge > 0 && <Badge count={badge} size="small" />}
+                          {badge > 0 && (
+                            <Badge count={localizeDigits(badge)} size="small" />
+                          )}
                         </Link>
                       ) : (
                         <span className="menu__parent" title={title}>
@@ -261,7 +263,12 @@ const Sidebar = memo(function App() {
                         label: (
                           <Link className="menu__link" to={link} title={title}>
                             {title}
-                            {badge > 0 && <Badge count={badge} size="small" />}
+                            {badge > 0 && (
+                              <Badge
+                                count={localizeDigits(badge)}
+                                size="small"
+                              />
+                            )}
                           </Link>
                         ),
                       })),

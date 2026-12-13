@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect, useMemo } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { App, ConfigProvider, theme, notification } from "antd";
 
@@ -16,6 +16,7 @@ import { EditingProvider } from "./context/EditingContext";
 import { useLanguage } from "./context/LanguageContext";
 import { useTheme } from "./context/ThemeContext";
 import { setNotificationApi } from "./lib/notificationService";
+import { toAsciiDigits } from "./lib/helpers/localizedDigits";
 import sharedTheme from "./theme/default";
 import mergeTheme from "./theme/mergeTheme";
 
@@ -39,7 +40,7 @@ const NotificationInitializer = () => {
 };
 
 function MyApp() {
-  const { dir, antdLocale } = useLanguage();
+  const { dir, antdLocale, localizeDigits } = useLanguage();
   const { isDarkMode, antdToken } = useTheme();
   const notificationPlacement = dir === "rtl" ? "topLeft" : "topRight";
 
@@ -57,10 +58,44 @@ function MyApp() {
     components: antdToken.components || {},
   });
 
+  const paginationItemRender = useCallback(
+    (page, type, originalElement) => {
+      if (type === "page") {
+        return React.cloneElement(
+          originalElement,
+          originalElement.props,
+          localizeDigits(page)
+        );
+      }
+      return originalElement;
+    },
+    [localizeDigits]
+  );
+
+  const inputNumberLocaleProps = useMemo(
+    () => ({
+      formatter: (value) =>
+        value === undefined || value === null || value === ""
+          ? ""
+          : localizeDigits(value),
+      parser: (value) => {
+        const cleaned = toAsciiDigits(value ?? "");
+        if (cleaned === "") {
+          return "";
+        }
+        const parsed = Number(cleaned);
+        return Number.isNaN(parsed) ? cleaned : parsed;
+      },
+    }),
+    [localizeDigits]
+  );
+
   return (
     <ConfigProvider
       direction={dir}
       locale={antdLocale}
+      pagination={{ itemRender: paginationItemRender }}
+      inputNumber={inputNumberLocaleProps}
       theme={{
         ...runtimeTheme,
         algorithm: isDarkMode ? darkAlgorithm : defaultAlgorithm,

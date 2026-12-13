@@ -40,15 +40,16 @@ function appendModuleView(general, pageModule, view) {
   return { ...prev, views: keyed };
 }
 
-function applyGeneralResponse(queryClient, data, fallback) {
+function applyGeneralResponse(queryClient, data, fallback, lang) {
+  const generalKey = ["general", lang];
   if (data && typeof data === "object" && "views" in data) {
-    queryClient.setQueryData(["general"], (prev) =>
+    queryClient.setQueryData(generalKey, (prev) =>
       prev && typeof prev === "object" ? { ...prev, ...data } : data
     );
     return;
   }
   if (fallback) {
-    queryClient.setQueryData(["general"], fallback);
+    queryClient.setQueryData(generalKey, fallback);
   }
   queryClient.invalidateQueries({ queryKey: ["general"] });
 }
@@ -63,7 +64,7 @@ export default function useIndexViews({
   setPagination,
   aiMode,
 }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const queryClient = useQueryClient();
   const { data: general } = useGeneralQuery();
 
@@ -150,11 +151,14 @@ export default function useIndexViews({
       setSaving(true);
       try {
         const data = await postMehrPanel({ view });
-        applyGeneralResponse(queryClient, data, (prev) =>
-          appendModuleView(prev, pageModule, view)
+        applyGeneralResponse(
+          queryClient,
+          data,
+          (prev) => appendModuleView(prev, pageModule, view),
+          lang
         );
 
-        const cached = queryClient.getQueryData(["general"]);
+        const cached = queryClient.getQueryData(["general", lang]);
         const nextViews = getModuleViews(
           cached && hasIndexViewsFeature(cached)
             ? cached
@@ -192,7 +196,7 @@ export default function useIndexViews({
         setSaving(false);
       }
     },
-    [pageModule, pagination, queryClient, t]
+    [pageModule, pagination, queryClient, t, lang]
   );
 
   const deleteView = useCallback(
@@ -214,8 +218,11 @@ export default function useIndexViews({
           },
         });
 
-        applyGeneralResponse(queryClient, data, (prev) =>
-          removeModuleView(prev, pageModule, key)
+        applyGeneralResponse(
+          queryClient,
+          data,
+          (prev) => removeModuleView(prev, pageModule, key),
+          lang
         );
 
         if (activeViewKey === key) {
@@ -254,6 +261,7 @@ export default function useIndexViews({
       aiMode,
       queryClient,
       t,
+      lang,
     ]
   );
 

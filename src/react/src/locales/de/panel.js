@@ -30,6 +30,7 @@ export default {
   CANCEL:            "Abbrechen",
   CONFIRM:           "Bestätigen",
   NO_RESULTS_FOUND:  "Keine Ergebnisse gefunden",
+  COLUMNS_SELECT_AT_LEAST_ONE: "Wählen Sie mindestens eine Spalte aus",
 
   // 404 / 403 / 500 page
   NOT_FOUND_TITLE:   "Seite nicht gefunden",
@@ -185,7 +186,6 @@ export default {
   REMOVE_FILTER: "Keine Ergebnisse — Filter entfernen",
   NO_DATA: "Keine Daten",
   EXPORT_THIS_TABLE: "Diese Tabelle exportieren",
-  EXPORT_ALL_DATA: "Alle Daten exportieren",
   LINK_COPIED: "Link in die Zwischenablage kopiert",
   LINK_COPY_FAILED: "Link konnte nicht kopiert werden",
   SEARCH: "Suchen",
@@ -205,7 +205,8 @@ export default {
   FILTER_SELECT_ALL_RESULTS: "Alle Ergebnisse auswählen",
   FILTER_UNSELECT_ALL_RESULTS: "Auswahl aufheben",
   FILTER_SELECTED_SECTION: "Ausgewählt ({count})",
-  FILTER_EMPTY_VALUE: "Leer / nicht gesetzt",
+  FILTER_EMPTY_VALUE: "Leer oder nicht gesetzt",
+  FILTER_EMPTY_ONLY: "Nur leer oder nicht gesetzt",
   SEARCH_PLACEHOLDER: "Suchen…",
   SEARCH_FIELDS: "Suchen: {fields}",
   AI_SEARCH_DISABLE: "KI-Suche deaktivieren",

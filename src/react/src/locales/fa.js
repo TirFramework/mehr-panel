@@ -14,4 +14,5 @@ export const fa = {
   CANCEL: "انصراف",
   CONFIRM: "تایید",
   NO_RESULTS_FOUND: "موردی یافت نشد",
+  COLUMNS_SELECT_AT_LEAST_ONE: "حداقل یک ستون را انتخاب کنید",
 };

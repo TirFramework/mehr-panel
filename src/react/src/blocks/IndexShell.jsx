@@ -11,15 +11,21 @@ import {
   Space,
   Tag,
 } from "antd";
+import dayjs from "dayjs";
 import * as helpers from "../lib/helpers";
 import Config from "../constants/config";
 import Search from "./Search";
 import AiSearch from "./AiSearch";
 import CustomCol from "./CustomCol";
-import IndexViewsTabs from "./IndexViewsTabs";
+import IndexViewsSelect from "./IndexViewsSelect";
 import Field from "../components/Field";
 import Slot from "../components/Slot";
 import { getPlacementsForSearch, getSearchableFromCols, isCustomView } from "../lib/utils";
+import {
+  formatJalali,
+  resolveUseJalali,
+} from "../lib/jalaliGenerateConfig";
+import { useLanguage } from "../context/LanguageContext";
 
 const { Title } = Typography;
 
@@ -45,6 +51,33 @@ function filterValueTokens(val) {
   if (val === null || val === "") return ["empty"];
   if (val != null) return [val];
   return [];
+}
+
+function formatDateFilterChip(val, options, lang, localizeDigits, emptyLabel) {
+  const jalali = resolveUseJalali(options, lang);
+  const fmt = options?.dateFormat || (jalali ? "YYYY/MM/DD" : "YYYY-MM-DD");
+
+  const formatOne = (v) => {
+    if (v == null || v === "") return emptyLabel;
+    if (jalali) return formatJalali(v, fmt, lang);
+    return localizeDigits(dayjs(v).format(fmt));
+  };
+
+  if (Array.isArray(val)) {
+    if (val.length === 1 && val[0] == null) return emptyLabel;
+    return val.map(formatOne).filter(Boolean).join(" – ");
+  }
+
+  if (val && typeof val === "object") {
+    if (val.from && val.to) {
+      return `${formatOne(val.from)} – ${formatOne(val.to)}`;
+    }
+    if (val.to) return `≤ ${formatOne(val.to)}`;
+    if (val.from) return `≥ ${formatOne(val.from)}`;
+    return "";
+  }
+
+  return formatOne(val);
 }
 
 /**
@@ -91,6 +124,8 @@ function IndexShell({
     deleteView,
   } = index;
 
+  const { lang, localizeDigits } = useLanguage();
+
   return (
     <div className={`${pageModule}-index page-index${className ? ` ${className}` : ""}`}>
       <Form form={form}>
@@ -117,38 +152,24 @@ function IndexShell({
           </>
         ) : (
           <>
-            <div className="page-index__title-row">
-              <Title className="page-index__title">
-                {pageData?.configs?.module_title}{" "}
-                {isCustomView() && (
-                  <small style={{ fontSize: "50%" }}>
-                    <Button
-                      icon={<ClearOutlined />}
-                      type="link"
-                      size="large"
-                      danger
-                      onClick={() => {
-                        setUrlParams({});
-                      }}
-                    >
-                      {t.CUSTOM_VIEW}
-                    </Button>
-                  </small>
-                )}
-              </Title>
-
-              {moduleViews?.length > 0 && (
-                <IndexViewsTabs
-                  views={moduleViews}
-                  activeViewKey={activeViewKey}
-                  defaultViewKey={defaultViewKey}
-                  onSelect={selectView}
-                  onDelete={deleteView}
-                  deleting={deletingView}
-                  defaultLabel={t.DEFAULT_VIEW}
-                />
+            <Title className="page-index__title">
+              {pageData?.configs?.module_title}{" "}
+              {isCustomView() && (
+                <small style={{ fontSize: "50%" }}>
+                  <Button
+                    icon={<ClearOutlined />}
+                    type="link"
+                    size="large"
+                    danger
+                    onClick={() => {
+                      setUrlParams({});
+                    }}
+                  >
+                    {t.CUSTOM_VIEW}
+                  </Button>
+                </small>
               )}
-            </div>
+            </Title>
 
             <Row
               align="bottom"
@@ -158,6 +179,18 @@ function IndexShell({
             >
               <Col flex="auto" className="gutter-row" style={{ minWidth: 0 }}>
                 <Space wrap>
+                  {moduleViews?.length > 0 && (
+                    <IndexViewsSelect
+                      views={moduleViews}
+                      activeViewKey={activeViewKey}
+                      defaultViewKey={defaultViewKey}
+                      onSelect={selectView}
+                      onDelete={deleteView}
+                      deleting={deletingView}
+                      defaultLabel={t.DEFAULT_VIEW}
+                    />
+                  )}
+
                   {pageData?.configs?.ai_search && (
                     <AiSearch
                       module={pageModule}
@@ -241,6 +274,7 @@ function IndexShell({
                                 key);
                           const titleText = humanizeFieldLabel(rawTitle);
                           const val = pagination.filters?.[key];
+                          const emptyLabel = t.FILTER_EMPTY_VALUE || "—";
                           const getLabel = (v) => {
                             const match = col?.filters?.find(
                               (f) => String(f.value) === String(v)
@@ -252,22 +286,31 @@ function IndexShell({
                               return match.label;
                             }
                             if (v == null || v === "") {
-                              return t.FILTER_EMPTY_VALUE || "—";
+                              return emptyLabel;
                             }
                             return match?.label ?? v;
                           };
-                          const display = Array.isArray(val)
-                            ? val.slice(0, 3).map(getLabel).join(", ") +
-                            (val.length > 3 ? " …" : "")
-                            : val && typeof val === "object"
-                              ? val.from && val.to
-                                ? `${val.from} – ${val.to}`
-                                : val.to
-                                  ? `≤ ${val.to}`
-                                  : val.from
-                                    ? `≥ ${val.from}`
-                                    : ""
-                              : getLabel(val);
+                          const display =
+                            col?.filterType === "DatePicker"
+                              ? formatDateFilterChip(
+                                  val,
+                                  col?.field?.options,
+                                  lang,
+                                  localizeDigits,
+                                  emptyLabel
+                                )
+                              : Array.isArray(val)
+                                ? val.slice(0, 3).map(getLabel).join(", ") +
+                                  (val.length > 3 ? " …" : "")
+                                : val && typeof val === "object"
+                                  ? val.from && val.to
+                                    ? `${val.from} – ${val.to}`
+                                    : val.to
+                                      ? `≤ ${val.to}`
+                                      : val.from
+                                        ? `≥ ${val.from}`
+                                        : ""
+                                  : getLabel(val);
                           const filterToken = toClassToken(key);
                           const valueTokens = filterValueTokens(val)
                             .map(toClassToken)

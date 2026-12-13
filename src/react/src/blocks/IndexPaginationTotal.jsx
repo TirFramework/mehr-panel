@@ -8,6 +8,7 @@ import Export from "./Export";
 export default function IndexPaginationTotal({ index, total }) {
   const {
     t,
+    localizeDigits,
     dataQuery,
     indexData,
     columns,
@@ -27,7 +28,7 @@ export default function IndexPaginationTotal({ index, total }) {
         onSaveView={saveView}
       />
       <span className="page-index__total">
-        {t.TOTAL_COUNT.replace("{total}", total)}
+        {t.TOTAL_COUNT.replace("{total}", localizeDigits(total))}
       </span>
     </div>
   );

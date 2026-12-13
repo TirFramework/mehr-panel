@@ -105,7 +105,7 @@ If you use `php artisan config:cache`, run it again after changing `.env`.
 
 ### Saved index views (optional)
 
-The index export menu always includes **Save view**. View tabs appear once `GET /mehr-panel` returns a **`views`** payload (keyed by module or a flat list with `module`).
+The index export menu always includes **Save view**. A views dropdown appears before search once `GET /mehr-panel` returns a **`views`** payload (keyed by module or a flat list with `module`).
 
 Supported `views` shapes:
 

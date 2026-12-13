@@ -5,48 +5,27 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Button, Checkbox, Input, Typography } from "antd";
+import { Button, Checkbox, Input, Tag, Typography } from "antd";
 import { LoadingOutlined } from "@ant-design/icons";
 
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { useLanguage } from "../context/LanguageContext";
+import { toAsciiDigits } from "../lib/helpers/localizedDigits";
 
 const LARGE_DATASET_THRESHOLD = 100;
 const INITIAL_SCAN_COUNT = 20;
 const SCAN_BATCH_COUNT = 40;
 const LIST_HEIGHT = 200;
-const LIST_MIN_WIDTH = 200;
+const LIST_MIN_WIDTH = 280;
 const LIST_MAX_WIDTH = 420;
 const LIST_DEFAULT_WIDTH = 320;
-const ITEM_HEIGHT = 48;
+const ITEM_HEIGHT = 36;
 const OVERSCAN = 4;
 const SEARCH_DEBOUNCE_MS = 200;
-const PINNED_MAX_HEIGHT = 144;
+const SELECTED_TAGS_MAX_HEIGHT = 88;
 
 const SEARCH_SPLIT = /[\s\u200C]+/;
 const TOKEN_BOUNDARY = "(?:^|[\\s\\u200C\\p{P}\\p{S}])";
-const DIGIT_MAP = {
-  "۰": "0",
-  "۱": "1",
-  "۲": "2",
-  "۳": "3",
-  "۴": "4",
-  "۵": "5",
-  "۶": "6",
-  "۷": "7",
-  "۸": "8",
-  "۹": "9",
-  "٠": "0",
-  "١": "1",
-  "٢": "2",
-  "٣": "3",
-  "٤": "4",
-  "٥": "5",
-  "٦": "6",
-  "٧": "7",
-  "٨": "8",
-  "٩": "9",
-};
 
 function FilterLoading() {
   return (
@@ -58,10 +37,9 @@ function FilterLoading() {
 }
 
 function normalizeSearchText(text) {
-  return String(text)
+  return toAsciiDigits(text)
     .replace(/[\u064A\u0649]/g, "\u06CC")
     .replace(/\u0643/g, "\u06A9")
-    .replace(/[۰-۹٠-٩]/g, (ch) => DIGIT_MAP[ch] ?? ch)
     .replace(/\u200C/g, " ")
     .toLowerCase();
 }
@@ -373,8 +351,8 @@ const FilterScrollList = React.memo(function FilterScrollList({
   );
 });
 
-function FilterStatus({ mode, totalCount, matchCount, hasMore, isLoadingMore, t }) {
-  const formattedTotal = totalCount.toLocaleString();
+function FilterStatus({ mode, totalCount, matchCount, hasMore, isLoadingMore, t, formatCount }) {
+  const formattedTotal = formatCount(totalCount);
 
   if (mode === "browse") {
     return (
@@ -389,7 +367,7 @@ function FilterStatus({ mode, totalCount, matchCount, hasMore, isLoadingMore, t 
     return (
       <Typography.Text type="secondary" className="filter-checkbox-list__status">
         {matchCount > 0
-          ? t.FILTER_RESULTS_COUNT.replace("{count}", matchCount.toLocaleString())
+          ? t.FILTER_RESULTS_COUNT.replace("{count}", formatCount(matchCount))
           : isLoadingMore
             ? t.FILTER_SEARCHING
             : t.FILTER_ITEMS_COUNT.replace("{count}", formattedTotal)}
@@ -409,8 +387,10 @@ function FilterCheckboxList({
   confirm,
   close,
   hideActions = false,
+  listDisabled = false,
+  belowSearch = null,
 }) {
-  const { t } = useLanguage();
+  const { t, formatCount } = useLanguage();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const [scanTarget, setScanTarget] = useState(INITIAL_SCAN_COUNT);
@@ -499,21 +479,36 @@ function FilterCheckboxList({
     setIsLoadingMore(false);
   }, [isSearchMode, queryMatchers, scanTarget, indexedOptions]);
 
-  const pinnedItems = useMemo(() => {
+  const selectedTags = useMemo(() => {
     const keys = Array.isArray(selectedKeys) ? selectedKeys : [];
     const items = [];
     for (const key of keys) {
       const opt = optionsByKey.get(String(key));
-      if (opt) items.push(opt);
+      items.push(
+        opt ?? {
+          value: key,
+          label: key == null || key === "" ? emptyLabel : String(key),
+        }
+      );
     }
     return items;
-  }, [selectedKeys, optionsByKey]);
+  }, [selectedKeys, optionsByKey, emptyLabel]);
 
   const restItems = useMemo(() => {
     const source = isSearchMode ? searchPool : indexedOptions;
     if (selectedSet.size === 0) return source;
     return source.filter((item) => !selectedSet.has(String(item.value)));
   }, [isSearchMode, searchPool, indexedOptions, selectedSet]);
+
+  const removeSelected = useCallback(
+    (value) => {
+      const keys = Array.isArray(selectedKeysRef.current)
+        ? selectedKeysRef.current
+        : [];
+      setSelectedKeys(keys.filter((k) => String(k) !== String(value)));
+    },
+    [setSelectedKeys]
+  );
 
   const totalScrollItems = useMemo(() => {
     if (isSearchMode) {
@@ -672,9 +667,10 @@ function FilterCheckboxList({
         <Input
           className="filter-checkbox-list__search"
           autoFocus={!hideActions}
+          disabled={listDisabled}
           placeholder={
             isLarge
-              ? t.FILTER_SEARCH_ITEMS.replace("{count}", totalCount.toLocaleString())
+              ? t.FILTER_SEARCH_ITEMS.replace("{count}", formatCount(totalCount))
               : t.FILTER_SEARCH_IN
           }
           value={search}
@@ -684,57 +680,67 @@ function FilterCheckboxList({
         />
       )}
 
-      {(statusMode && statusMode !== "empty") || showSelectAll ? (
-        <div className="filter-checkbox-list__toolbar">
-          {statusMode && statusMode !== "empty" ? (
-            <FilterStatus
-              mode={statusMode}
-              totalCount={totalCount}
-              matchCount={searchPool.length}
-              hasMore={searchHasMore}
-              isLoadingMore={isLoadingMore}
-              t={t}
-            />
-          ) : (
-            <span />
-          )}
-          {showSelectAll && (
-            <Button
-              type="link"
-              size="small"
-              className="filter-checkbox-list__select-all"
-              onClick={onSelectAllResults}
+      {selectedTags.length > 0 && (
+        <div
+          className="filter-checkbox-list__tags mp-scrollbar"
+          style={{ maxHeight: SELECTED_TAGS_MAX_HEIGHT }}
+        >
+          {selectedTags.map((item) => (
+            <Tag
+              key={String(item.value)}
+              closable={!listDisabled}
+              className="filter-checkbox-list__tag"
+              onClose={(e) => {
+                e.preventDefault();
+                removeSelected(item.value);
+              }}
+              title={item.label}
             >
-              {allResultsSelected
-                ? t.FILTER_UNSELECT_ALL_RESULTS
-                : t.FILTER_SELECT_ALL_RESULTS}
-            </Button>
-          )}
-        </div>
-      ) : null}
-
-      {pinnedItems.length > 0 && (
-        <div className="filter-checkbox-list__pinned">
-          <div className="filter-checkbox-list__pinned-label">
-            {t.FILTER_SELECTED_SECTION.replace(
-              "{count}",
-              pinnedItems.length.toLocaleString()
-            )}
-          </div>
-          <div
-            className="filter-checkbox-list__pinned-list mp-scrollbar"
-            style={{ maxHeight: PINNED_MAX_HEIGHT }}
-          >
-            {renderRows(pinnedItems, selectedSet, onToggle, queryTokens)}
-          </div>
+              <span className="filter-checkbox-list__tag-text">{item.label}</span>
+            </Tag>
+          ))}
         </div>
       )}
 
-      {!(
-        restItems.length === 0 &&
-        pinnedItems.length > 0 &&
-        statusMode !== "empty"
-      ) && (
+      {belowSearch}
+
+      <div
+        className={
+          listDisabled
+            ? "filter-checkbox-list__body filter-checkbox-list__body--disabled"
+            : "filter-checkbox-list__body"
+        }
+      >
+        {(statusMode && statusMode !== "empty") || showSelectAll ? (
+          <div className="filter-checkbox-list__toolbar">
+            {statusMode && statusMode !== "empty" ? (
+              <FilterStatus
+                mode={statusMode}
+                totalCount={totalCount}
+                matchCount={searchPool.length}
+                hasMore={searchHasMore}
+                isLoadingMore={isLoadingMore}
+                t={t}
+                formatCount={formatCount}
+              />
+            ) : (
+              <span />
+            )}
+            {showSelectAll && (
+              <Button
+                type="link"
+                size="small"
+                className="filter-checkbox-list__select-all"
+                onClick={onSelectAllResults}
+              >
+                {allResultsSelected
+                  ? t.FILTER_UNSELECT_ALL_RESULTS
+                  : t.FILTER_SELECT_ALL_RESULTS}
+              </Button>
+            )}
+          </div>
+        ) : null}
+
         <FilterScrollList
           items={restItems}
           totalScrollItems={totalScrollItems}
@@ -746,7 +752,7 @@ function FilterCheckboxList({
           scrollRef={scrollRef}
           queryTokens={queryTokens}
         />
-      )}
+      </div>
     </div>
   );
 }

@@ -8,7 +8,8 @@ import { formatJalali, resolveUseJalali } from "../lib/jalaliGenerateConfig";
 import Config from "../constants/config";
 
 const Render = (props) => {
-  const { t, lang } = useLanguage();
+  const { t, lang, localizeDigits } = useLanguage();
+
   if (props.type === "DatePicker") {
     const jalali = resolveUseJalali(props?.options, lang);
     const dateFormat =
@@ -20,8 +21,8 @@ const Render = (props) => {
         <div>
           {props.value &&
             (jalali
-              ? formatJalali(props.value, dateFormat)
-              : dayjs(props.value).format(dateFormat))}
+              ? formatJalali(props.value, dateFormat, lang)
+              : localizeDigits(dayjs(props.value).format(dateFormat)))}
         </div>
       </>
     );
@@ -40,14 +41,18 @@ const Render = (props) => {
     return (
       <>
         <label>{props.display}:</label>
-        <div className="read-only__value">{props.value}</div>
+        <div className="read-only__value">
+          {localizeDigits(props.value)}
+        </div>
       </>
     );
   } else if (props.type === "Number") {
     return (
       <>
         <label>{props.display}:</label>
-        <div className="read-only__value">{props.value}</div>
+        <div className="read-only__value">
+          {localizeDigits(props.value)}
+        </div>
       </>
     );
   } else if (props.type === "Password") {

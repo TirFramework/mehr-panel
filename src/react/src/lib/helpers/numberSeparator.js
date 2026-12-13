@@ -1,20 +1,24 @@
+import { localizeDigits, toAsciiDigits } from "./localizedDigits";
+
 export const DEFAULT_NUMBER_SEPARATOR = ",";
 
 export function formatNumberWithSeparator(
   value,
-  separator = DEFAULT_NUMBER_SEPARATOR
+  separator = DEFAULT_NUMBER_SEPARATOR,
+  lang
 ) {
   if (value === undefined || value === null || value === "") {
     return "";
   }
 
-  const str = `${value}`;
+  const str = toAsciiDigits(value);
   const isNegative = str.startsWith("-");
   const unsigned = isNegative ? str.slice(1) : str;
   const parts = unsigned.split(".");
   parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, separator);
 
-  return (isNegative ? "-" : "") + parts.join(".");
+  const formatted = (isNegative ? "-" : "") + parts.join(".");
+  return lang ? localizeDigits(formatted, lang) : formatted;
 }
 
 export function parseNumberWithSeparator(
@@ -26,7 +30,7 @@ export function parseNumberWithSeparator(
   }
 
   const escaped = separator.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const cleaned = `${value}`.replace(new RegExp(escaped, "g"), "");
+  const cleaned = toAsciiDigits(value).replace(new RegExp(escaped, "g"), "");
   const parsed = Number(cleaned);
 
   return Number.isNaN(parsed) ? cleaned : parsed;
@@ -41,7 +45,7 @@ export function resolveNumberSeparator(separator) {
 }
 
 export function sanitizeDigitsOnly(value) {
-  return `${value ?? ""}`.replace(/\D/g, "");
+  return toAsciiDigits(value).replace(/\D/g, "");
 }
 
 export function resolveStringInitialValue(value, defaultValue) {

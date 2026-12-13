@@ -19,14 +19,16 @@ function emptySelection(filterType) {
 }
 
 function normalizeSelected(value, filterType) {
-  if (value == null || value === "") return [];
+  // Bare null = intentional "empty / not set" filter (from Search normalize).
+  if (value === null) return [null];
+  if (value === undefined || value === "") return [];
   if (Array.isArray(value)) return value;
   return [value];
 }
 
 function isEmptyValue(keys) {
   return (
-    keys == null ||
+    keys === undefined ||
     keys === "" ||
     (Array.isArray(keys) && keys.length === 0)
   );
@@ -256,6 +258,7 @@ export function useIndexCardsFilters(index) {
                 hideActions
                 filtersType={col.filterType}
                 data={col.filters}
+                options={col.field?.options}
                 selectedKeys={
                   draft[col.fieldName] ?? emptySelection(col.filterType)
                 }

@@ -7,6 +7,13 @@ export {
   findNextName,
   getLastNumber,
 } from "./duplicate";
+export {
+  usesPersianDigits,
+  toAsciiDigits,
+  toPersianDigits,
+  localizeDigits,
+  formatLocalizedCount,
+} from "./localizedDigits";
 
 const separationRules = ({ pageType, rules, creationRules, updateRules }) => {
   let allRules = [];
@@ -409,7 +416,8 @@ export const notEmpty = (obj) => {
   return false;
 };
 
-/** API expects filterType "Search" as a string; Ant Design uses [value] arrays. */
+/** API expects filterType "Search" as a string; Ant Design uses [value] arrays.
+ *  Empty-only filter is `[null]` in the UI and becomes bare `null` for Search. */
 const normalizeFiltersForApi = (filters, cols) => {
   if (!filters || typeof filters !== "object") return filters ?? {};
   if (!cols?.length) return { ...filters };
@@ -423,6 +431,7 @@ const normalizeFiltersForApi = (filters, cols) => {
     if (value.length === 0) {
       delete out[key];
     } else {
+      // [null] → null means "IS NULL / not set" for the host API
       out[key] = value[0];
     }
   }
@@ -430,7 +439,9 @@ const normalizeFiltersForApi = (filters, cols) => {
 };
 
 const filterValueForTable = (col, value) => {
-  if (value == null || value === "") return null;
+  // undefined / "" = no filter. Bare null = intentional empty-only filter.
+  if (value === undefined || value === "") return null;
+  if (value === null) return [null];
   if (col.filterType === "Search") {
     return Array.isArray(value) ? value : [value];
   }

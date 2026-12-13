@@ -14,4 +14,5 @@ export const en = {
   CANCEL: "Cancel",
   CONFIRM: "Confirm",
   NO_RESULTS_FOUND: "No results found",
+  COLUMNS_SELECT_AT_LEAST_ONE: "Select at least one column",
 };

@@ -15,6 +15,12 @@ import {
   readStoredPanelLang,
   writeStoredPanelLang,
 } from "../lib/panelLang";
+import {
+  formatLocalizedCount,
+  localizeDigits,
+  toAsciiDigits,
+  usesPersianDigits,
+} from "../lib/helpers/localizedDigits";
 import { allTranslations, getT } from "./translations";
 
 const LanguageContext = createContext();
@@ -64,6 +70,17 @@ export const LanguageProvider = ({ children }) => {
   );
 
   const localeMeta = useMemo(() => getLocaleMeta(lang), [lang]);
+  const persianDigits = usesPersianDigits(lang);
+
+  const localizeDigitsForLang = useCallback(
+    (value) => localizeDigits(value, lang),
+    [lang]
+  );
+
+  const formatCount = useCallback(
+    (value) => formatLocalizedCount(value, lang),
+    [lang]
+  );
 
   useEffect(() => {
     document.documentElement.dir = localeMeta.dir;
@@ -77,6 +94,10 @@ export const LanguageProvider = ({ children }) => {
         lang,
         dir: localeMeta.dir,
         antdLocale: localeMeta.antdLocale,
+        usesPersianDigits: persianDigits,
+        localizeDigits: localizeDigitsForLang,
+        formatCount,
+        toAsciiDigits,
         t,
         changeLanguage,
         syncLanguage,

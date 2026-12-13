@@ -15,9 +15,11 @@ import { getLoadBlockedStatus, isQueryLoadBlocked } from "../lib/queryErrors";
  * Index list logic only — pagination, filters, search, columns, rows.
  * Pair with IndexShell + IndexBody (table / cards / custom).
  */
+const PAGE_SIZE_OPTIONS = [10, 15, 30, 50, 100, 500];
+
 export default function useIndexPage() {
   const [form] = Form.useForm();
-  const { t } = useLanguage();
+  const { t, localizeDigits } = useLanguage();
   const { pageModule } = useParams();
   const [urlParams, setUrlParams] = useSearchParams();
   const pageId = urlParams.get("id");
@@ -264,13 +266,18 @@ export default function useIndexPage() {
     () => ({
       current: pagination?.current ?? 1,
       pageSize: pagination?.pageSize ?? 15,
-      pageSizeOptions: ["10", "15", "30", "50", "100", "500"],
+      pageSizeOptions: PAGE_SIZE_OPTIONS,
       total: indexData?.total ?? 0,
       hideOnSinglePage: false,
-      showSizeChanger: true,
+      showSizeChanger: {
+        options: PAGE_SIZE_OPTIONS.map((size) => ({
+          value: size,
+          label: localizeDigits(size),
+        })),
+      },
       onChange: handlePaginationChange,
     }),
-    [pagination, indexData?.total, handlePaginationChange]
+    [pagination, indexData?.total, handlePaginationChange, localizeDigits]
   );
 
   const rows = indexData?.data ?? [];
@@ -284,6 +291,7 @@ export default function useIndexPage() {
   return {
     form,
     t,
+    localizeDigits,
     pageModule,
     setUrlParams,
     pageData,

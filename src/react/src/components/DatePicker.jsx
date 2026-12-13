@@ -99,7 +99,7 @@ const CustomDatePicker = ({
 };
 
 const DatePickerComponent = (props) => {
-  const { lang } = useLanguage();
+  const { lang, localizeDigits } = useLanguage();
   const jalali = resolveUseJalali(props.options, lang);
   const dateFormat = props.options.dateFormat
     ? props.options.dateFormat
@@ -123,15 +123,19 @@ const DatePickerComponent = (props) => {
   const formatReadonly = (value) => {
     if (!value) return null;
     const datePart = jalali
-      ? formatJalali(value, props?.options?.dateFormat || dateFormat)
-      : dayjs(value).format(props?.options?.dateFormat || dateFormat);
+      ? formatJalali(value, props?.options?.dateFormat || dateFormat, lang)
+      : localizeDigits(
+          dayjs(value).format(props?.options?.dateFormat || dateFormat)
+        );
 
     const timePart =
       props.options.showTime &&
       " " +
         (jalali
-          ? formatJalali(value, props?.options?.showTime || "HH:mm:ss")
-          : dayjs(value).format(props?.options?.showTime || "HH:mm:ss"));
+          ? formatJalali(value, props?.options?.showTime || "HH:mm:ss", lang)
+          : localizeDigits(
+              dayjs(value).format(props?.options?.showTime || "HH:mm:ss")
+            ));
 
     return (
       <>

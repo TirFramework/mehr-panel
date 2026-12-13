@@ -4,7 +4,15 @@ import {
   FieldCommentIcon,
   appendCommentToReadonlyLabel,
 } from "../lib/fieldLabel";
+import { useLanguage } from "../context/LanguageContext";
 import { extractAddonOptions, renderAddonContent } from "../components/InputAddon";
+
+function localizeScalar(value, localizeDigits) {
+  if (typeof value === "string" || typeof value === "number") {
+    return localizeDigits(value);
+  }
+  return value;
+}
 
 function ReadonlyAddons({ addonBefore, addonAfter, children, endComment }) {
   const before = renderAddonContent(addonBefore);
@@ -42,6 +50,7 @@ const Readonly = ({
   className,
   ...props
 }) => {
+  const { localizeDigits } = useLanguage();
   const labelHidden = !label;
   const classes = [
     "read-only",
@@ -70,6 +79,8 @@ const Readonly = ({
     inputOptions?.suffix ??
     (typeof options === "object" ? options?.suffix : undefined);
 
+  const displayChildren = localizeScalar(children, localizeDigits);
+
   return (
     <div className={classes} {...props}>
       {prefix ? <label>{prefix}</label> : null}
@@ -80,7 +91,7 @@ const Readonly = ({
           addonAfter={addonAfter}
           endComment={endComment}
         >
-          {children}
+          {displayChildren}
         </ReadonlyAddons>
       </div>
       {suffix ? <label>{suffix}</label> : null}

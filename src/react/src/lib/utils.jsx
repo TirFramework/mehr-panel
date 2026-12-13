@@ -32,6 +32,7 @@ export const getColsNormalize = (res) => {
               {...props}
               filtersType={col.filterType}
               data={col.filters}
+              options={col.field?.options}
             />
           );
         };

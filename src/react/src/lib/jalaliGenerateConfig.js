@@ -6,6 +6,10 @@ import weekOfYear from "dayjs/plugin/weekOfYear";
 import weekYear from "dayjs/plugin/weekYear";
 import advancedFormat from "dayjs/plugin/advancedFormat";
 import customParseFormat from "dayjs/plugin/customParseFormat";
+import {
+  localizeDigits,
+  toAsciiDigits,
+} from "./helpers/localizedDigits";
 
 dayjs.extend(customParseFormat);
 dayjs.extend(advancedFormat);
@@ -94,13 +98,18 @@ const jalaliGenerateConfig = {
     getShortWeekDays: (locale) =>
       dayjs().locale(parseLocale(locale)).localeData().weekdaysMin(),
     getShortMonths: () => JALALI_MONTHS,
-    format: (locale, date, format) =>
-      toJalali(date).locale(parseLocale(locale)).format(format),
+    format: (locale, date, format) => {
+      const formatted = toJalali(date)
+        .locale(parseLocale(locale))
+        .format(format);
+      return localizeDigits(formatted, document.documentElement.lang);
+    },
     parse: (locale, text, formats) => {
       const localeStr = parseLocale(locale);
+      const asciiText = toAsciiDigits(text);
       for (let i = 0; i < formats.length; i += 1) {
         const format = formats[i];
-        const date = dayjs(text, {
+        const date = dayjs(asciiText, {
           format,
           jalali: true,
         })
@@ -122,9 +131,14 @@ export const toJalaliDayjs = (value) => {
   return dayjs(value).calendar("jalali");
 };
 
-export const formatJalali = (value, format = "YYYY/MM/DD") => {
+export const formatJalali = (value, format = "YYYY/MM/DD", lang) => {
   if (!value) return "";
-  return dayjs(value).calendar("jalali").locale(FA_JALALI).format(format);
+  const formatted = dayjs(value)
+    .calendar("jalali")
+    .locale(FA_JALALI)
+    .format(format);
+  const panelLang = lang ?? document.documentElement.lang ?? "fa";
+  return localizeDigits(formatted, panelLang);
 };
 
 /** Jalali when explicitly set, or when lang is fa and calendar is not forced gregorian. */

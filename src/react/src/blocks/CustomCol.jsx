@@ -8,6 +8,7 @@ import {
   Modal,
   Row,
   Switch,
+  message,
 } from "antd";
 import { SettingOutlined, SearchOutlined } from "@ant-design/icons";
 import useLocalStorage from "../hooks/useLocalStorage";
@@ -198,6 +199,10 @@ function CustomCol({ column, onChange }) {
               type="primary"
               htmlType="button"
               onClick={() => {
+                if (!showAllSwitch && selectedList.length === 0) {
+                  message.error(t.COLUMNS_SELECT_AT_LEAST_ONE);
+                  return;
+                }
                 const filteredList = (column || []).filter((item) =>
                   showAllSwitch
                     ? true

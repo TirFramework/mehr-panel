@@ -4,7 +4,9 @@ import { Input, InputNumber } from "antd";
 import { separationRules } from "../lib/helpers";
 import { LabeledFormItem, resolveReadonlyLabel, fieldCommentTooltip } from "../lib/fieldLabel";
 import Readonly from "../blocks/Readonly";
+import { useLanguage } from "../context/LanguageContext";
 import InputAddonWrapper, { extractAddonOptions } from "./InputAddon";
+import { toAsciiDigits } from "../lib/helpers/localizedDigits";
 import {
   buildLeadingZeroRules,
   formatNumberWithSeparator,
@@ -15,6 +17,7 @@ import {
 } from "../lib/helpers/numberSeparator";
 
 const NumberIndex = (props) => {
+  const { lang, localizeDigits } = useLanguage();
   const { addonBefore, addonAfter, inputOptions } = extractAddonOptions(
     props.options
   );
@@ -48,11 +51,15 @@ const NumberIndex = (props) => {
   const leadingZeroRules = buildLeadingZeroRules(rules);
 
   if (props.readonly) {
-    const displayValue = allowLeadingZeros
+    const rawDisplay = allowLeadingZeros
       ? props.value
       : separatorChar
-        ? formatNumberWithSeparator(props.value, separatorChar)
+        ? formatNumberWithSeparator(props.value, separatorChar, lang)
         : props.value;
+    const displayValue =
+      rawDisplay === undefined || rawDisplay === null || rawDisplay === ""
+        ? rawDisplay
+        : localizeDigits(rawDisplay);
 
     const { label, inline } = resolveReadonlyLabel({
       display: props.display,
@@ -88,6 +95,12 @@ const NumberIndex = (props) => {
           props.defaultValue
         )}
         getValueFromEvent={(event) => sanitizeDigitsOnly(event.target.value)}
+        getValueProps={(fieldValue) => ({
+          value:
+            fieldValue === undefined || fieldValue === null
+              ? fieldValue
+              : localizeDigits(fieldValue),
+        })}
         rules={leadingZeroRules}
       >
         <InputAddonWrapper addonBefore={addonBefore} addonAfter={addonAfter}>
@@ -122,13 +135,21 @@ const NumberIndex = (props) => {
           style={{ width: "100%" }}
           formatter={
             separatorChar
-              ? (value) => formatNumberWithSeparator(value, separatorChar)
+              ? (value) => formatNumberWithSeparator(value, separatorChar, lang)
               : formatter
+                ? (value) => localizeDigits(formatter(value))
+                : (value) => localizeDigits(value)
           }
           parser={
             separatorChar
               ? (value) => parseNumberWithSeparator(value, separatorChar)
               : parser
+                ? (value) => parser(value)
+                : (value) => {
+                    const cleaned = toAsciiDigits(value ?? "");
+                    const parsed = Number(cleaned);
+                    return Number.isNaN(parsed) ? cleaned : parsed;
+                  }
           }
         />
       </InputAddonWrapper>

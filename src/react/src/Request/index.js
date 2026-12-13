@@ -9,6 +9,7 @@ import {
   postAddPushToken,
 } from "../api";
 import { notification } from "antd";
+import { useLanguage } from "../context/LanguageContext";
 import { getApiToken } from "../lib/authToken";
 import {
   isAccessDeniedError,
@@ -20,10 +21,11 @@ import {
 } from "../lib/sidebarCache";
 
 export const useGetData = (pageModule, filter, options) => {
+  const { lang } = useLanguage();
   const serializedFilter = JSON.stringify(filter || {});
 
   const query = useQuery({
-    queryKey: [`index-data-${pageModule}`, serializedFilter],
+    queryKey: [`index-data-${pageModule}`, lang, serializedFilter],
     queryFn: () => getData(pageModule, filter),
     ...moduleLoadQueryOptions,
     ...options,
@@ -33,8 +35,9 @@ export const useGetData = (pageModule, filter, options) => {
 };
 
 export const useGetColumns = (pageModule, filter, options) => {
+  const { lang } = useLanguage();
   const query = useQuery({
-    queryKey: [`index-columns-${pageModule}`],
+    queryKey: [`index-columns-${pageModule}`, lang],
     queryFn: () => getCols(pageModule, filter),
     ...moduleLoadQueryOptions,
     ...options,
@@ -57,13 +60,14 @@ export const useDeleteRow = () => {
 };
 
 export const useSidebar = () => {
-  const cached = readSidebarCache();
+  const { lang } = useLanguage();
+  const cached = readSidebarCache(lang);
 
   const query = useQuery({
-    queryKey: [`sidebar`],
+    queryKey: [`sidebar`, lang],
     queryFn: async () => {
       const data = await getSidebar();
-      writeSidebarCache(data);
+      writeSidebarCache(data, lang);
       return data;
     },
     // Hydrate from localStorage so refresh never flashes loading when cache exists.
@@ -86,8 +90,9 @@ export const useSidebar = () => {
 };
 
 export const useFieldsQuery = ({ pageModule, id, type }, options) => {
+  const { lang } = useLanguage();
   const query = useQuery({
-    queryKey: [`${pageModule}-${id}-${type}`],
+    queryKey: [`${pageModule}-${id}-${type}`, lang],
     queryFn: () => getFields(pageModule, id, type),
     ...moduleLoadQueryOptions,
     ...options,
@@ -97,8 +102,9 @@ export const useFieldsQuery = ({ pageModule, id, type }, options) => {
 };
 
 export const useGeneralQuery = () => {
+  const { lang } = useLanguage();
   const query = useQuery({
-    queryKey: [`general`],
+    queryKey: [`general`, lang],
     queryFn: () => getGeneral(),
     staleTime: 5 * 60 * 1000,
     enabled: !!getApiToken(),

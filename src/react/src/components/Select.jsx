@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { separationRules } from "../lib/helpers";
 import { LabeledFormItem, resolveReadonlyLabel, fieldCommentTooltip } from "../lib/fieldLabel";
 import Readonly from "../blocks/Readonly";
+import { useLanguage } from "../context/LanguageContext";
 import InputAddonWrapper, { extractAddonOptions } from "./InputAddon";
 import Config from "../constants/config";
 
@@ -94,6 +95,7 @@ const MySelect = (props) => {
 };
 
 const SelcetIndex = ({ defaultValue, ...props }) => {
+  const { localizeDigits } = useLanguage();
   const [value, setValue] = useState(props.value || defaultValue);
   useEffect(() => {
     setValue(props.value || defaultValue);
@@ -122,7 +124,11 @@ const SelcetIndex = ({ defaultValue, ...props }) => {
 
   const getReadonlyLabel = (val) => {
     const displayValue = extractRelationValue(val);
-    return props.dataSet?.[displayValue] || displayValue;
+    const label = props.dataSet?.[displayValue] || displayValue;
+    if (typeof label === "string" || typeof label === "number") {
+      return localizeDigits(label);
+    }
+    return label;
   };
 
   const renderReadonlyTag = (val, key) => {

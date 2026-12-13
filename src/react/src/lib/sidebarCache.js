@@ -10,7 +10,7 @@ const persistEnabled = !import.meta.env.DEV;
  * Persist sidebar menu across full page reloads (sidebar-only).
  * Entries are scoped to the current api_token so users never share menus.
  */
-export function readSidebarCache() {
+export function readSidebarCache(lang) {
   if (!persistEnabled) return null;
 
   const token = getApiToken();
@@ -22,6 +22,7 @@ export function readSidebarCache() {
 
     const parsed = JSON.parse(raw);
     if (parsed?.token !== token) return null;
+    if (lang && parsed?.lang !== lang) return null;
     if (!Array.isArray(parsed?.data)) return null;
 
     return {
@@ -33,7 +34,7 @@ export function readSidebarCache() {
   }
 }
 
-export function writeSidebarCache(data) {
+export function writeSidebarCache(data, lang) {
   if (!persistEnabled) return;
 
   const token = getApiToken();
@@ -44,6 +45,7 @@ export function writeSidebarCache(data) {
       SIDEBAR_CACHE_KEY,
       JSON.stringify({
         token,
+        lang: lang ?? null,
         data,
         updatedAt: Date.now(),
       })

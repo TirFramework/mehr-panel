@@ -3,6 +3,7 @@ import * as api from "../../api";
 import { ifExistNumberFromString } from "./duplicate";
 import responseErrorHandler from "./responseErrorHandler";
 import { getNotificationApi } from "../notificationService";
+import { readStoredPanelLang } from "../panelLang";
 
 export const fixNumber = (obj) => {
   //object should sort before this function
@@ -84,9 +85,14 @@ export const onFinish = ({
           setUrlParams({ id: String(savedId) });
         }
 
+        const lang =
+          readStoredPanelLang() || document.documentElement.lang || "en";
         types.forEach((type) => {
           const queryKeyToGet = `${pageModule}-${savedId}-${type}`;
-          queryClient.setQueryData([queryKeyToGet], () => payload.scaffolder);
+          queryClient.setQueryData(
+            [queryKeyToGet, lang],
+            () => payload.scaffolder
+          );
         });
 
         if (queryClientKey) {

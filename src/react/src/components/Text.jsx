@@ -8,6 +8,7 @@ import {
   fieldCommentTooltip,
 } from "../lib/fieldLabel";
 import Readonly from "../blocks/Readonly";
+import { useLanguage } from "../context/LanguageContext";
 import InputAddonWrapper, { extractAddonOptions } from "./InputAddon";
 
 const Text = ({
@@ -29,6 +30,7 @@ const Text = ({
   value,
   relation,
 }) => {
+  const { localizeDigits, toAsciiDigits } = useLanguage();
   const formRules = separationRules({
     pageType: pageType,
     rules: rules,
@@ -59,17 +61,27 @@ const Text = ({
     return val;
   };
 
+  const localizeDisplayValue = (val) => {
+    if (val === undefined || val === null) {
+      return val;
+    }
+    if (typeof val === "string" || typeof val === "number") {
+      return localizeDigits(val);
+    }
+    return val;
+  };
+
   if (readonly) {
     let valueContent;
     if (Array.isArray(value)) {
       valueContent = value.map((val, index) => {
-        const displayValue = extractRelationValue(val);
+        const displayValue = localizeDisplayValue(extractRelationValue(val));
         return <Tag key={index}>{displayValue}</Tag>;
       });
     } else if (value === null) {
       valueContent = null;
     } else {
-      valueContent = extractRelationValue(value);
+      valueContent = localizeDisplayValue(extractRelationValue(value));
     }
 
     const { label, inline } = resolveReadonlyLabel({
@@ -104,6 +116,13 @@ const Text = ({
       name={name}
       initialValue={value || defaultValue}
       rules={formRules}
+      getValueFromEvent={(event) => toAsciiDigits(event.target.value)}
+      getValueProps={(fieldValue) => ({
+        value:
+          fieldValue === undefined || fieldValue === null
+            ? fieldValue
+            : localizeDigits(fieldValue),
+      })}
     >
       <InputAddonWrapper addonBefore={addonBefore} addonAfter={addonAfter}>
         <Input

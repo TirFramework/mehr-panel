@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getGeneral } from "../api";
+import { useLanguage } from "../context/LanguageContext";
 import { getApiToken } from "../lib/authToken";
 
 const DEFAULT_SITE_NAME = "Panel";
@@ -24,10 +25,11 @@ export const buildDocumentTitle = (pageTitle, { siteName, suffix } = {}) => {
  */
 export default function useDocumentTitle(pageTitle, options = {}) {
   const { suffix } = options;
+  const { lang } = useLanguage();
   const hasToken = Boolean(getApiToken());
 
   const { data: generalData } = useQuery({
-    queryKey: ["general"],
+    queryKey: ["general", lang],
     queryFn: getGeneral,
     staleTime: 5 * 60 * 1000,
     enabled: hasToken,
