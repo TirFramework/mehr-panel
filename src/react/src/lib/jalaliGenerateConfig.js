@@ -141,21 +141,38 @@ export const formatJalali = (value, format = "YYYY/MM/DD", lang) => {
   return localizeDigits(formatted, panelLang);
 };
 
+function normalizePickerOptions(options) {
+  if (!options || typeof options !== "object" || Array.isArray(options)) {
+    return {};
+  }
+  return options;
+}
+
+function resolvePanelLang(lang) {
+  const raw =
+    lang ||
+    (typeof document !== "undefined" ? document.documentElement?.lang : "") ||
+    "";
+  return String(raw).trim().toLowerCase();
+}
+
 /** Jalali when explicitly set, or when lang is fa and calendar is not forced gregorian. */
 export const resolveUseJalali = (options = {}, lang) => {
+  const opts = normalizePickerOptions(options);
   if (
-    options.calendar === "gregory" ||
-    options.calendar === "gregorian" ||
-    options.jalali === false
+    opts.calendar === "gregory" ||
+    opts.calendar === "gregorian" ||
+    opts.jalali === false
   ) {
     return false;
   }
   if (
-    options.calendar === "jalali" ||
-    options.calendar === "shamsi" ||
-    options.jalali === true
+    opts.calendar === "jalali" ||
+    opts.calendar === "shamsi" ||
+    opts.jalali === true
   ) {
     return true;
   }
-  return lang === "fa";
+  const resolved = resolvePanelLang(lang);
+  return resolved === "fa" || resolved.startsWith("fa-");
 };

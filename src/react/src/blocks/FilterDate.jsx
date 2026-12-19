@@ -58,9 +58,13 @@ function FilterDate({
   const keys = asKeysArray(selectedKeys);
   const emptyOnly = isEmptyOnlyKeys(keys);
   const emptyLabel = t.FILTER_EMPTY_VALUE || "—";
-  const jalali = resolveUseJalali(options, lang);
+  const fieldOptions =
+    options && typeof options === "object" && !Array.isArray(options)
+      ? options
+      : {};
+  const jalali = resolveUseJalali(fieldOptions, lang);
   const dateFormat =
-    options?.dateFormat || (jalali ? "YYYY/MM/DD" : "YYYY-MM-DD");
+    fieldOptions?.dateFormat || (jalali ? "YYYY/MM/DD" : "YYYY-MM-DD");
   const RangePickerComponent = jalali
     ? JalaliDatePicker.RangePicker
     : DatePicker.RangePicker;
